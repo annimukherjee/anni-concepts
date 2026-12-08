@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How K-Means Clustering Works — Anni Concepts</title>
+  <meta name="description" content="A concise, interactive guide to K-Means clustering: step through Lloyd's algorithm on 2D data, compare random and k-means++ initializations, and trace a 1D worked example." />
+  <meta name="keywords" content="K-Means, K-Means clustering, Lloyd's algorithm, k-means++, unsupervised learning, clustering visualization, machine learning notes" />
+  <meta name="author" content="Aniruddha Mukherjee" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://annimukherjee.github.io/anni-concepts/posts/k-means/" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Anni Concepts RSS Feed" href="https://annimukherjee.github.io/anni-concepts/feed.xml" />
+
+  <!-- Editorial serif & crisp UI fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Anni Concepts" />
+  <meta property="og:title" content="How K-Means Clustering Works — Anni Concepts" />
+  <meta property="og:description" content="Step through Lloyd's algorithm on 18 2D points, compare random vs. k-means++ starts, and trace a short 1D worked example." />
+  <meta property="og:url" content="https://annimukherjee.github.io/anni-concepts/posts/k-means/" />
+  <meta property="og:image" content="https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Interactive 2D K-Means clustering visualization showing three clusters and centroids" />
+  <meta property="article:published_time" content="2026-12-08T00:00:00Z" />
+  <meta property="article:author" content="Aniruddha Mukherjee" />
+  <meta property="article:tag" content="Machine Learning" />
+  <meta property="article:tag" content="K-Means" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How K-Means Clustering Works — Anni Concepts" />
+  <meta name="twitter:description" content="Step through Lloyd's algorithm on 18 2D points, compare random vs. k-means++ starts, and trace a short 1D worked example." />
+  <meta name="twitter:image" content="https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png" />
+
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script src="../../assets/theme.js"></script>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "headline": "How K-Means Clustering Works",
+        "description": "A concise, interactive guide to K-Means clustering: step through Lloyd's algorithm on 2D data, compare random and k-means++ initializations, and trace a 1D worked example.",
+        "image": "https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png",
+        "datePublished": "2026-12-08",
+        "dateModified": "2026-12-08",
+        "author": {
+          "@type": "Person",
+          "name": "Aniruddha Mukherjee",
+          "url": "https://github.com/annimukherjee"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Anni Concepts",
+          "url": "https://annimukherjee.github.io/anni-concepts/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://annimukherjee.github.io/anni-concepts/posts/k-means/"
+        },
+        "keywords": ["K-Means", "K-Means clustering", "Lloyd's algorithm", "k-means++", "unsupervised learning"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Anni Concepts",
+            "item": "https://annimukherjee.github.io/anni-concepts/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How K-Means Clustering Works",
+            "item": "https://annimukherjee.github.io/anni-concepts/posts/k-means/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../">
+        <img src="../../assets/favicon.svg" alt="" width="22" height="22" />
+        <span>Anni Concepts</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="../../">All notes</a>
+        <a href="../../feed.xml">RSS</a>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content" class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../">Anni Concepts</a> / K-Means Clustering
+    </nav>
+
+    <article>
+      <header class="article-header">
+        <div class="post-meta">
+          <span class="tag">Machine Learning</span>
+          <span class="tag">Unsupervised</span>
+          <time datetime="2026-12-08">December 8, 2026</time>
+          <span>· 3 min read</span>
+        </div>
+        <h1>How K-Means Clustering Works</h1>
+        <p class="article-lead">Partition unlabeled points into <em>k</em> compact clusters by repeating two alternating steps: assign each point to its nearest centroid, then move each centroid to its cluster’s mean.</p>
+        <div class="byline">Aniruddha Mukherjee</div>
+      </header>
+
+      <section aria-labelledby="objective-heading">
+        <h2 id="objective-heading"><span class="sec-num">1.</span>The Objective</h2>
+        <p>Given data points <span class="math-var">x</span><sub>1</sub>, …, <span class="math-var">x<sub>N</sub></span> ∈ ℝ<sup><span class="math-var">d</span></sup> and a chosen cluster count <span class="math-var">k</span>, K-Means selects cluster assignments <span class="math-var">z<sub>i</sub></span> ∈ {1, …, <span class="math-var">k</span>} and centroids <span class="math-var">μ</span><sub>1</sub>, …, <span class="math-var">μ<sub>k</sub></span> to minimize total squared Euclidean distance:</p>
+        <div class="math-display" role="math" aria-label="J of mu and z equals sum from i equals 1 to N of squared Euclidean norm of x_i minus mu_{z_i}">
+          <span class="eq-num">(1)</span>
+          <span class="math-var">J</span>(<span class="math-var">μ</span>, <span class="math-var">z</span>) &nbsp;=&nbsp; &sum;<sub><span class="math-var">i</span>=1</sub><sup><span class="math-var">N</span></sup> &nbsp;‖<span class="math-var">x<sub>i</sub></span> &minus; <span class="math-var">μ</span><sub><span class="math-var">z<sub>i</sub></span></sub>‖<sub>2</sub><sup>2</sup>
+        </div>
+      </section>
+
+      <section aria-labelledby="interactive-heading">
+        <h2 id="interactive-heading"><span class="sec-num">2.</span>Interactive Walkthrough</h2>
+        <p>Step through Lloyd’s algorithm on 18 2D points with <span class="math-var">k</span> = 3. Use <strong>Random init</strong> and <strong>k-means++</strong> to observe how initialization affects both convergence speed and the final objective <span class="math-var">J</span>.</p>
+
+        <figure class="figure-block">
+          <div class="viz-card">
+            <div class="viz-toolbar">
+              <div class="viz-btns">
+                <button id="prevBtn" class="btn" type="button">Prev</button>
+                <button id="nextBtn" class="btn btn-primary" type="button">Next step</button>
+                <button id="playBtn" class="btn" type="button">Play</button>
+                <button id="randBtn" class="btn" type="button">Random init</button>
+                <button id="ppBtn" class="btn" type="button">k-means++</button>
+              </div>
+              <div class="viz-stats">
+                <span id="stepTag" style="color: var(--text-muted);">1/8</span>
+                <span id="costVal" class="cost-badge">J = —</span>
+              </div>
+            </div>
+
+            <div class="flow-strip" aria-label="Algorithm flowchart">
+              <span id="p-init" class="flow-pill">1. Init μ</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span id="p-assign" class="flow-pill">2. Assign nearest</span>
+              <span class="flow-arrow" aria-hidden="true">⇄</span>
+              <span id="p-update" class="flow-pill">3. Update μ (mean)</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span id="p-done" class="flow-pill">Converged</span>
+            </div>
+
+            <div class="viz-svg-wrap">
+              <svg id="plot" class="viz-svg" viewBox="0 0 600 280" role="img" aria-label="Interactive 2D K-Means clustering plot with 18 points and 3 centroids">
+                <g id="grid"></g>
+                <g id="links"></g>
+                <g id="trails"></g>
+                <g id="points"></g>
+                <g id="centroids"></g>
+              </svg>
+            </div>
+
+            <p id="caption" class="viz-caption" aria-live="polite"></p>
+            <div class="viz-legend">
+              <span class="legend-item"><span class="swatch-diamond" style="background: var(--c1);"></span> Centroids (μ₁, μ₂, μ₃)</span>
+              <span class="legend-item"><span class="swatch-dot" style="background: var(--c2);"></span> Data points</span>
+              <span class="legend-item">Dashed ring = switched cluster</span>
+              <span class="legend-item">Dashed trail = centroid move</span>
+            </div>
+          </div>
+          <figcaption class="figure-caption"><strong>Figure 1.</strong> Lloyd’s algorithm running on 18 synthetic 2D points (<span class="math-var">k</span> = 3). Every Assign and Update step monotonically decreases (or preserves) the objective <span class="math-var">J</span>.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="loop-heading">
+        <h2 id="loop-heading"><span class="sec-num">3.</span>Lloyd’s Algorithm</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">Step 1</div>
+            <h3>Initialize</h3>
+            <p>Choose <span class="math-var">k</span> starting centroids <span class="math-var">μ</span><sub>1</sub>, …, <span class="math-var">μ<sub>k</sub></span> (uniformly or via <strong>k-means++</strong>).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 2</div>
+            <h3>Assign</h3>
+            <p>Hold <span class="math-var">μ</span> fixed; assign each point to its closest centroid: <code>argminⱼ ‖xᵢ − μⱼ‖²</code>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 3</div>
+            <h3>Update</h3>
+            <p>Hold <span class="math-var">z</span> fixed; move each <span class="math-var">μ<sub>j</sub></span> to its cluster’s arithmetic mean. Repeat 2–3 until assignments stabilize.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="toy-heading">
+        <h2 id="toy-heading"><span class="sec-num">4.</span>Worked 1D Example</h2>
+        <p>Consider four 1D points <code>{0, 2, 7, 9}</code> with <code>k = 2</code> and initial centroids <code>μ₁ = 0</code>, <code>μ₂ = 2</code>:</p>
+        <div class="calc-list">
+          <ul>
+            <li><strong>Iter 1 · Assign:</strong> <code>0 → C₁</code> (dist 0 vs 2); <code>2, 7, 9 → C₂</code> (closer to 2). Cost <code>J = 74</code>.</li>
+            <li><strong>Iter 1 · Update:</strong> <code>μ₁ = 0</code>, <code>μ₂ = (2 + 7 + 9) / 3 = 6</code>. Cost drops to <code>J = 26</code>.</li>
+            <li><strong>Iter 2 · Assign:</strong> midpoint is 3, so <code>2</code> switches to <code>C₁</code> (dist 2 vs 4) → <code>C₁ = {0, 2}</code>, <code>C₂ = {7, 9}</code>. Cost <code>J = 14</code>.</li>
+            <li><strong>Iter 2 · Update:</strong> <code>μ₁ = (0 + 2) / 2 = 1</code>, <code>μ₂ = (7 + 9) / 2 = 8</code>. Cost drops to <code>J = 4</code>.</li>
+            <li><strong>Iter 3 · Check:</strong> midpoint is 4.5 → no assignments change → <strong>converged</strong> with <code>J = (0−1)² + (2−1)² + (7−8)² + (9−8)² = 4</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="facts-heading">
+        <h2 id="facts-heading"><span class="sec-num">5.</span>Key Properties</h2>
+        <div class="takeaways">
+          <ul>
+            <li><strong>Monotonic convergence:</strong> both Assign and Update can only lower (or leave unchanged) <span class="math-var">J</span>, and finitely many partitions exist, so the loop always terminates.</li>
+            <li><strong>Local optimum only:</strong> <span class="math-var">J</span> is non-convex jointly in (<span class="math-var">μ</span>, <span class="math-var">z</span>); convergence to the global minimum is not guaranteed and depends on initialization.</li>
+            <li><strong>Deterministic per start:</strong> given identical starting centroids (and no ties), K-Means produces the exact same clustering every time.</li>
+            <li><strong>Sensitive to outliers:</strong> squared error and cluster means are easily pulled toward extreme points.</li>
+            <li><strong>k-means++ initialization:</strong> pick <span class="math-var">μ</span><sub>1</sub> uniformly from the data, then sample each subsequent center with probability proportional to <code>D(x)²</code> (squared distance to the nearest already-chosen center) to spread centers apart.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Aniruddha Mukherjee · <a href="../../">Anni Concepts</a></span>
+      <span><a href="../../feed.xml">RSS Feed</a> · <a href="https://github.com/annimukherjee/anni-concepts" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var POINTS = [
+        [1.1, 1.0], [1.7, 1.9], [2.2, 0.8], [2.6, 2.0], [1.3, 2.4], [2.9, 1.3],
+        [4.2, 4.5], [4.8, 5.3], [5.3, 4.3], [5.8, 5.2], [6.2, 4.5], [5.0, 3.8],
+        [7.3, 1.4], [7.8, 2.4], [8.4, 1.1], [8.8, 2.2], [9.1, 1.5], [7.9, 0.9]
+      ];
+      var COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)'];
+      var LABELS = ['μ₁', 'μ₂', 'μ₃'];
+
+      var PAD_L = 36, PAD_R = 22, PAD_T = 22, PAD_B = 28;
+      var W = 600, H = 280;
+      function sx(x) { return PAD_L + (x / 10) * (W - PAD_L - PAD_R); }
+      function sy(y) { return H - PAD_B - (y / 6) * (H - PAD_T - PAD_B); }
+
+      function dist2(a, b) {
+        var dx = a[0] - b[0], dy = a[1] - b[1];
+        return dx * dx + dy * dy;
+      }
+
+      function computeCost(assign, mu) {
+        var s = 0;
+        for (var i = 0; i < POINTS.length; i++) s += dist2(POINTS[i], mu[assign[i]]);
+        return s;
+      }
+
+      function buildTrace(initMu, initNote) {
+        var steps = [];
+        var mu = initMu.map(function (p) { return [p[0], p[1]]; });
+        var assign = POINTS.map(function () { return -1; });
+
+        steps.push({
+          phase: 'init',
+          mu: mu.map(function (p) { return [p[0], p[1]]; }),
+          prevMu: null,
+          assign: assign.slice(),
+          switched: [],
+          cost: null,
+          caption: initNote || 'Start with 18 points and k = 3 initial centroids (diamonds).'
+        });
+
+        for (var iter = 1; iter <= 15; iter++) {
+          var nextAssign = POINTS.map(function (p) {
+            var best = 0, bestD = Infinity;
+            for (var j = 0; j < mu.length; j++) {
+              var d = dist2(p, mu[j]);
+              if (d < bestD) { bestD = d; best = j; }
+            }
+            return best;
+          });
+
+          var switched = [];
+          for (var i = 0; i < POINTS.length; i++) {
+            if (assign[i] !== nextAssign[i]) switched.push(i);
+          }
+
+          var cAssign = computeCost(nextAssign, mu);
+
+          if (iter > 1 && switched.length === 0) {
+            steps.push({
+              phase: 'done',
+              mu: mu.map(function (p) { return [p[0], p[1]]; }),
+              prevMu: null,
+              assign: nextAssign.slice(),
+              switched: [],
+              cost: cAssign,
+              caption: 'Iter ' + iter + ' check: 0 points switched clusters → Converged at J = ' + cAssign.toFixed(1) + '.'
+            });
+            break;
+          }
+
+          steps.push({
+            phase: 'assign',
+            mu: mu.map(function (p) { return [p[0], p[1]]; }),
+            prevMu: null,
+            assign: nextAssign.slice(),
+            switched: iter === 1 ? [] : switched,
+            cost: cAssign,
+            caption: iter === 1
+              ? 'Iter 1 Assign: connect all 18 points to their nearest μ (J = ' + cAssign.toFixed(1) + ').'
+              : 'Iter ' + iter + ' Assign: ' + switched.length + ' point' + (switched.length === 1 ? '' : 's') + ' (ringed) switched to a closer μ (J = ' + cAssign.toFixed(1) + ').'
+          });
+
+          var prevMu = mu.map(function (p) { return [p[0], p[1]]; });
+          var nextMu = mu.map(function (old, j) {
+            var sumX = 0, sumY = 0, cnt = 0;
+            for (var i = 0; i < POINTS.length; i++) {
+              if (nextAssign[i] === j) { sumX += POINTS[i][0]; sumY += POINTS[i][1]; cnt++; }
+            }
+            return cnt > 0 ? [sumX / cnt, sumY / cnt] : [old[0], old[1]];
+          });
+
+          var cUpdate = computeCost(nextAssign, nextMu);
+          steps.push({
+            phase: 'update',
+            mu: nextMu.map(function (p) { return [p[0], p[1]]; }),
+            prevMu: prevMu,
+            assign: nextAssign.slice(),
+            switched: [],
+            cost: cUpdate,
+            caption: 'Iter ' + iter + ' Update: slide each μ to its cluster mean → J drops from ' + cAssign.toFixed(1) + ' to ' + cUpdate.toFixed(1) + '.'
+          });
+
+          assign = nextAssign;
+          mu = nextMu;
+        }
+        return steps;
+      }
+
+      function sampleKMeansPP() {
+        var chosen = [POINTS[Math.floor(Math.random() * POINTS.length)]];
+        while (chosen.length < 3) {
+          var weights = POINTS.map(function (p) {
+            var minD = Infinity;
+            for (var j = 0; j < chosen.length; j++) {
+              var d = dist2(p, chosen[j]);
+              if (d < minD) minD = d;
+            }
+            return minD;
+          });
+          var total = weights.reduce(function (a, b) { return a + b; }, 0);
+          var r = Math.random() * total;
+          var acc = 0, pick = 0;
+          for (var i = 0; i < weights.length; i++) {
+            acc += weights[i];
+            if (acc >= r) { pick = i; break; }
+          }
+          chosen.push(POINTS[pick]);
+        }
+        return chosen;
+      }
+
+      var gridHtml = '';
+      for (var x = 0; x <= 10; x += 2) {
+        var px = sx(x);
+        gridHtml += '<line x1="' + px + '" y1="' + PAD_T + '" x2="' + px + '" y2="' + (H - PAD_B) + '" stroke="var(--border)" stroke-width="0.8" opacity="0.8"/>';
+        gridHtml += '<text x="' + px + '" y="' + (H - 9) + '" text-anchor="middle" font-size="12" fill="var(--text-muted)">' + x + '</text>';
+      }
+      for (var y = 0; y <= 6; y += 2) {
+        var py = sy(y);
+        gridHtml += '<line x1="' + PAD_L + '" y1="' + py + '" x2="' + (W - PAD_R) + '" y2="' + py + '" stroke="var(--border)" stroke-width="0.8" opacity="0.8"/>';
+        gridHtml += '<text x="' + (PAD_L - 8) + '" y="' + (py + 4) + '" text-anchor="end" font-size="12" fill="var(--text-muted)">' + y + '</text>';
+      }
+      document.getElementById('grid').innerHTML = gridHtml;
+
+      document.getElementById('points').innerHTML = POINTS.map(function (p, i) {
+        return '<g id="pt-' + i + '">' +
+          '<circle class="pt-ring" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="10" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-dasharray="3 2" opacity="0"/>' +
+          '<circle class="pt-circle" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="5.5" fill="var(--text-muted)" stroke="var(--bg)" stroke-width="1.5"/>' +
+          '</g>';
+      }).join('');
+
+      document.getElementById('centroids').innerHTML = [0, 1, 2].map(function (j) {
+        return '<g id="cent-' + j + '" class="centroid-g">' +
+          '<polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill="' + COLORS[j] + '" stroke="var(--bg)" stroke-width="2"/>' +
+          '<text x="0" y="-13" text-anchor="middle" font-size="12" font-weight="700" fill="' + COLORS[j] + '">' + LABELS[j] + '</text>' +
+          '</g>';
+      }).join('');
+
+      var DEFAULT_INIT = [[1.1, 1.0], [2.6, 2.0], [4.2, 4.5]];
+      var steps = buildTrace(DEFAULT_INIT);
+      var idx = 0;
+      var timer = null;
+
+      function stopPlay() {
+        if (timer) { clearInterval(timer); timer = null; }
+        document.getElementById('playBtn').textContent = 'Play';
+      }
+
+      function render() {
+        var s = steps[idx];
+        document.getElementById('stepTag').textContent = (idx + 1) + '/' + steps.length;
+        document.getElementById('costVal').textContent = s.cost === null ? 'J = —' : 'J = ' + s.cost.toFixed(1);
+        document.getElementById('caption').textContent = s.caption;
+        document.getElementById('prevBtn').disabled = idx === 0;
+        document.getElementById('nextBtn').disabled = idx === steps.length - 1;
+
+        ['init', 'assign', 'update', 'done'].forEach(function (p) {
+          var el = document.getElementById('p-' + p);
+          el.classList.remove('active', 'done');
+          if (s.phase === p) el.classList.add(p === 'done' ? 'done' : 'active');
+        });
+
+        var linksEl = document.getElementById('links');
+        if (s.assign[0] !== -1) {
+          linksEl.innerHTML = POINTS.map(function (p, i) {
+            var j = s.assign[i];
+            var m = s.mu[j];
+            return '<line x1="' + sx(p[0]) + '" y1="' + sy(p[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="1.3" opacity="0.34"/>';
+          }).join('');
+        } else {
+          linksEl.innerHTML = '';
+        }
+
+        var trailsEl = document.getElementById('trails');
+        if (s.prevMu) {
+          trailsEl.innerHTML = s.mu.map(function (m, j) {
+            var pm = s.prevMu[j];
+            if (dist2(pm, m) < 0.001) return '';
+            return '<circle cx="' + sx(pm[0]) + '" cy="' + sy(pm[1]) + '" r="3.5" fill="none" stroke="' + COLORS[j] + '" stroke-width="1.5" opacity="0.7"/>' +
+              '<line x1="' + sx(pm[0]) + '" y1="' + sy(pm[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="1.9" stroke-dasharray="4 3" opacity="0.85"/>';
+          }).join('');
+        } else {
+          trailsEl.innerHTML = '';
+        }
+
+        POINTS.forEach(function (_, i) {
+          var g = document.getElementById('pt-' + i);
+          var a = s.assign[i];
+          g.querySelector('.pt-circle').setAttribute('fill', a === -1 ? 'var(--text-muted)' : COLORS[a]);
+          g.querySelector('.pt-ring').setAttribute('opacity', s.switched.indexOf(i) !== -1 ? '1' : '0');
+        });
+
+        s.mu.forEach(function (m, j) {
+          document.getElementById('cent-' + j).setAttribute('transform', 'translate(' + sx(m[0]) + ', ' + sy(m[1]) + ')');
+        });
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', function () {
+        stopPlay();
+        if (idx > 0) { idx--; render(); }
+      });
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        stopPlay();
+        if (idx < steps.length - 1) { idx++; render(); }
+      });
+      document.getElementById('playBtn').addEventListener('click', function () {
+        if (timer) { stopPlay(); return; }
+        if (idx === steps.length - 1) { idx = 0; render(); }
+        document.getElementById('playBtn').textContent = 'Pause';
+        timer = setInterval(function () {
+          if (idx < steps.length - 1) { idx++; render(); }
+          else { stopPlay(); }
+        }, 950);
+      });
+      document.getElementById('randBtn').addEventListener('click', function () {
+        stopPlay();
+        var pool = POINTS.map(function (_, i) { return i; });
+        for (var i = pool.length - 1; i > 0; i--) {
+          var r = Math.floor(Math.random() * (i + 1));
+          var tmp = pool[i]; pool[i] = pool[r]; pool[r] = tmp;
+        }
+        steps = buildTrace([POINTS[pool[0]], POINTS[pool[1]], POINTS[pool[2]]], 'Random init: 3 points sampled uniformly as starting centroids.');
+        idx = 0;
+        render();
+      });
+      document.getElementById('ppBtn').addEventListener('click', function () {
+        stopPlay();
+        steps = buildTrace(sampleKMeansPP(), 'k-means++ init: centers sampled with probability proportional to D(x)².');
+        idx = 0;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

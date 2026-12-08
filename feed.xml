@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Anni Concepts</title>
+    <link>https://annimukherjee.github.io/anni-concepts/</link>
+    <description>Short, visual notes on concepts as I learn them — intuition first, interactive diagrams, and clean worked examples.</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 08 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://annimukherjee.github.io/anni-concepts/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How K-Means Clustering Works: Interactive Visual Guide</title>
+      <link>https://annimukherjee.github.io/anni-concepts/posts/k-means/</link>
+      <guid isPermaLink="true">https://annimukherjee.github.io/anni-concepts/posts/k-means/</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Step through Lloyd's algorithm on 18 2D points, watch centroids move and cost drop, compare random vs. k-means++ starts, and check a 1D worked example.</description>
+    </item>
+  </channel>
+</rss>
