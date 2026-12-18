@@ -53,6 +53,10 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-serif);
@@ -173,6 +177,8 @@ a:hover {
 
 /* Main */
 main {
+  flex: 1 0 auto;
+  width: 100%;
   padding: 44px 0 72px;
 }
 
