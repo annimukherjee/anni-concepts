@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How K-Means Clustering Works — Anni Concepts</title>
-  <meta name="description" content="A concise, interactive guide to K-Means clustering: step through Lloyd's algorithm on 2D data, compare random and k-means++ initializations, and trace a 1D worked example." />
-  <meta name="keywords" content="K-Means, K-Means clustering, Lloyd's algorithm, k-means++, unsupervised learning, clustering visualization, machine learning notes" />
-  <meta name="author" content="Aniruddha Mukherjee" />
+  <title>How K-Means Clustering Works | Anni Concepts</title>
+  <meta name="description" content="A visual, interactive guide to K-Means clustering: build the objective step by step on a Wi-Fi floor map, decode the annotated cost equation, run Lloyd's algorithm on 18 and 48 points beside live LaTeX pseudocode, and inspect illustrated properties." />
+  <meta name="keywords" content="K-Means, K-Means clustering, Lloyd's algorithm, unsupervised learning, clustering visualization, machine learning notes" />
+  <meta name="author" content="Aniruddha Mukherjee and Gemini Neon" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://annimukherjee.github.io/anni-concepts/posts/k-means/" />
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
@@ -20,26 +20,30 @@
   <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Anni Concepts" />
-  <meta property="og:title" content="How K-Means Clustering Works — Anni Concepts" />
-  <meta property="og:description" content="Step through Lloyd's algorithm on 18 2D points, compare random vs. k-means++ starts, and trace a short 1D worked example." />
+  <meta property="og:title" content="How K-Means Clustering Works | Anni Concepts" />
+  <meta property="og:description" content="Visual-first guide to K-Means: build the objective step by step on a Wi-Fi floor map, run Lloyd's algorithm on 18 and 48 points beside live LaTeX pseudocode, and inspect illustrated properties." />
   <meta property="og:url" content="https://annimukherjee.github.io/anni-concepts/posts/k-means/" />
   <meta property="og:image" content="https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Interactive 2D K-Means clustering visualization showing three clusters and centroids" />
+  <meta property="og:image:alt" content="Interactive 2D K-Means clustering visualization showing clusters and centroids" />
   <meta property="article:published_time" content="2026-12-08T00:00:00Z" />
+  <meta property="article:modified_time" content="2026-12-19T00:00:00Z" />
   <meta property="article:author" content="Aniruddha Mukherjee" />
   <meta property="article:tag" content="Machine Learning" />
   <meta property="article:tag" content="K-Means" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How K-Means Clustering Works — Anni Concepts" />
-  <meta name="twitter:description" content="Step through Lloyd's algorithm on 18 2D points, compare random vs. k-means++ starts, and trace a short 1D worked example." />
+  <meta name="twitter:title" content="How K-Means Clustering Works | Anni Concepts" />
+  <meta name="twitter:description" content="Visual-first guide to K-Means clustering with progressive objective builder, annotated LaTeX equation, and live algorithm walkthrough." />
   <meta name="twitter:image" content="https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png" />
 
-  <link rel="stylesheet" href="../../assets/style.css" />
-  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="../../assets/style.css?v=16" />
+  <script src="../../assets/katex/katex.min.js"></script>
+  <script src="../../assets/katex/auto-render.min.js"></script>
+  <script src="../../assets/theme.js?v=2"></script>
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -49,15 +53,21 @@
       {
         "@type": "BlogPosting",
         "headline": "How K-Means Clustering Works",
-        "description": "A concise, interactive guide to K-Means clustering: step through Lloyd's algorithm on 2D data, compare random and k-means++ initializations, and trace a 1D worked example.",
+        "description": "A visual-first interactive guide to K-Means clustering: build the objective step by step on a Wi-Fi floor map, decode the annotated equation, and run Lloyd's algorithm beside live LaTeX pseudocode.",
         "image": "https://annimukherjee.github.io/anni-concepts/assets/og-kmeans.png",
         "datePublished": "2026-12-08",
-        "dateModified": "2026-12-08",
-        "author": {
-          "@type": "Person",
-          "name": "Aniruddha Mukherjee",
-          "url": "https://github.com/annimukherjee"
-        },
+        "dateModified": "2026-12-19",
+        "author": [
+          {
+            "@type": "Person",
+            "name": "Aniruddha Mukherjee",
+            "url": "https://github.com/annimukherjee"
+          },
+          {
+            "@type": "Thing",
+            "name": "Gemini Neon"
+          }
+        ],
         "publisher": {
           "@type": "Organization",
           "name": "Anni Concepts",
@@ -67,7 +77,7 @@
           "@type": "WebPage",
           "@id": "https://annimukherjee.github.io/anni-concepts/posts/k-means/"
         },
-        "keywords": ["K-Means", "K-Means clustering", "Lloyd's algorithm", "k-means++", "unsupervised learning"]
+        "keywords": ["K-Means", "K-Means clustering", "Lloyd's algorithm", "unsupervised learning"]
       },
       {
         "@type": "BreadcrumbList",
@@ -101,6 +111,7 @@
       </a>
       <nav class="header-nav" aria-label="Primary">
         <a href="../../">All notes</a>
+        <a href="../../graph/">Graph</a>
         <a href="../../feed.xml">RSS</a>
         <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
       </nav>
@@ -117,120 +128,483 @@
         <div class="post-meta">
           <span class="tag">Machine Learning</span>
           <span class="tag">Unsupervised</span>
-          <time datetime="2026-12-08">December 8, 2026</time>
-          <span>· 3 min read</span>
+          <time datetime="2026-12-19">Updated December 19, 2026</time>
+          <span>· 4 min read</span>
         </div>
         <h1>How K-Means Clustering Works</h1>
-        <p class="article-lead">Partition unlabeled points into <em>k</em> compact clusters by repeating two alternating steps: assign each point to its nearest centroid, then move each centroid to its cluster’s mean.</p>
-        <div class="byline">Aniruddha Mukherjee</div>
+        <div class="byline">
+          <span>By Aniruddha Mukherjee and</span>
+          <span class="gemini-credit">
+            <svg class="gemini-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <defs>
+                <clipPath id="geminiStarClip">
+                  <path d="M12 1C12.7 7.1 16.9 11.3 23 12C16.9 12.7 12.7 16.9 12 23C11.3 16.9 7.1 12.7 1 12C7.1 11.3 11.3 7.1 12 1Z" />
+                </clipPath>
+                <radialGradient id="gRed" cx="46%" cy="12%" r="54%">
+                  <stop offset="0%" stop-color="#EA4335" />
+                  <stop offset="55%" stop-color="#EA4335" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#EA4335" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="gYellow" cx="10%" cy="50%" r="52%">
+                  <stop offset="0%" stop-color="#FBBC05" />
+                  <stop offset="55%" stop-color="#FBBC05" stop-opacity="0.75" />
+                  <stop offset="100%" stop-color="#FBBC05" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="gGreen" cx="46%" cy="88%" r="54%">
+                  <stop offset="0%" stop-color="#34A853" />
+                  <stop offset="55%" stop-color="#34A853" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#34A853" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <g clip-path="url(#geminiStarClip)">
+                <rect width="24" height="24" fill="#3186FF" />
+                <rect width="24" height="24" fill="url(#gRed)" />
+                <rect width="24" height="24" fill="url(#gGreen)" />
+                <rect width="24" height="24" fill="url(#gYellow)" />
+              </g>
+            </svg>
+            Gemini Neon
+          </span>
+        </div>
       </header>
 
+      <!-- SECTION 1: PROGRESSIVE VISUAL OBJECTIVE BUILDER -->
       <section aria-labelledby="objective-heading">
-        <h2 id="objective-heading"><span class="sec-num">1.</span>The Objective</h2>
-        <p>Given data points <span class="math-var">x</span><sub>1</sub>, …, <span class="math-var">x<sub>N</sub></span> ∈ ℝ<sup><span class="math-var">d</span></sup> and a chosen cluster count <span class="math-var">k</span>, K-Means selects cluster assignments <span class="math-var">z<sub>i</sub></span> ∈ {1, …, <span class="math-var">k</span>} and centroids <span class="math-var">μ</span><sub>1</sub>, …, <span class="math-var">μ<sub>k</sub></span> to minimize total squared Euclidean distance:</p>
-        <div class="math-display" role="math" aria-label="J of mu and z equals sum from i equals 1 to N of squared Euclidean norm of x_i minus mu_{z_i}">
-          <span class="eq-num">(1)</span>
-          <span class="math-var">J</span>(<span class="math-var">μ</span>, <span class="math-var">z</span>) &nbsp;=&nbsp; &sum;<sub><span class="math-var">i</span>=1</sub><sup><span class="math-var">N</span></sup> &nbsp;‖<span class="math-var">x<sub>i</sub></span> &minus; <span class="math-var">μ</span><sub><span class="math-var">z<sub>i</sub></span></sub>‖<sub>2</sub><sup>2</sup>
+        <h2 id="objective-heading"><span class="sec-num">1.</span>What K-Means Minimizes</h2>
+
+        <figure class="figure-block figure-wide">
+          <div class="viz-card">
+            <div class="viz-toolbar">
+              <div class="viz-btns">
+                <button id="sPrev" class="btn" type="button">Prev</button>
+                <button id="sNext" class="btn btn-primary" type="button">Next</button>
+                <button id="sSnap" class="btn" type="button" hidden>Snap \(\mu\) to means</button>
+                <button id="sReset" class="btn" type="button" hidden>Reset routers</button>
+              </div>
+              <div class="viz-stats">
+                <span id="sStepTag" style="color: var(--text-muted);">1/5</span>
+                <span id="sCostBadge" class="cost-badge">J = --</span>
+              </div>
+            </div>
+
+            <div class="story-grid">
+              <!-- Live Canvas -->
+              <div class="viz-canvas-pane">
+                <div class="viz-svg-wrap">
+                  <svg id="storySvg" class="viz-svg" viewBox="0 0 480 300" role="img" aria-label="Interactive floor map building the K-Means objective step by step">
+                    <g id="s-grid"></g>
+                    <g id="s-links"></g>
+                    <g id="s-tri"></g>
+                    <g id="s-pts"></g>
+                    <g id="s-mus"></g>
+                    <g id="s-annot"></g>
+                  </svg>
+                </div>
+                <div id="sInspector" class="story-inspector" aria-live="polite"></div>
+              </div>
+
+              <!-- Progressively revealed story steps (1..4 + 5 Play challenge) -->
+              <div class="story-steps" role="tablist" aria-label="Objective steps">
+                <button class="story-step active" type="button" data-stage="0">
+                  <span class="story-step-title">1 · \(N\) unlabeled points</span>
+                  Imagine \(N = 15\) people working on laptops \(x_1, \dots, x_{15}\) across an open office floor, each at coordinates \((x, y)\) in meters.
+                </button>
+                <button class="story-step" type="button" data-stage="1" hidden>
+                  <span class="story-step-title">2 · Place \(k\) centers (\(\mu\))</span>
+                  You have \(k = 3\) Wi-Fi routers to place at locations \(\mu_1, \mu_2, \mu_3\) on the floor, one center for each cluster.
+                </button>
+                <button class="story-step" type="button" data-stage="2" hidden>
+                  <span class="story-step-title">3 · Assign each point (\(z_i\))</span>
+                  Every laptop \(x_i\) measures its distance to all three routers and connects to whichever router is <strong>closest</strong> (strongest signal). That winning router’s number (\(1, 2,\) or \(3\)) becomes its cluster label \(z_i\). <em>Click any laptop to check its 3 distances.</em>
+                </button>
+                <button class="story-step" type="button" data-stage="3" hidden>
+                  <span class="story-step-title">4 · Measure squared error \(J\)</span>
+                  <ul class="story-bullets">
+                    <li><strong>Coordinate gap:</strong> \(x_i - \mu_{z_i} = (\Delta x, \Delta y)\)</li>
+                    <li><strong>Squared distance:</strong> \(\|x_i - \mu_{z_i}\|_2^2 = \Delta x^2 + \Delta y^2\) (Wi-Fi signal drops with distance squared).</li>
+                    <li><strong>Total cost \(J\):</strong> sum that squared distance across all \(15\) laptops.</li>
+                  </ul>
+                </button>
+                <button class="story-step is-play" type="button" data-stage="4" hidden>
+                  <span class="story-step-title">5 · Challenge: minimize \(J\)</span>
+                  Drag the three routers (\(\mu_1, \mu_2, \mu_3\)) to minimize the yellow-highlighted total cost \(J\). Moving a router closer to another cluster’s laptop pulls that laptop into its color. Click <em>Snap \(\mu\) to means</em> to jump to the best possible placement (lowest achievable cost \(J = 9.8\)).
+                </button>
+                <div id="sNextCue" class="story-next-cue">Click <strong>Next</strong> above to reveal step 2 of 4 &rarr;</div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="figure-caption"><strong>Figure 1.</strong> Click <em>Next</em> to build the objective step by step, then click <em>Play</em> to drag the routers yourself and try to minimize \(J\).</figcaption>
+        </figure>
+
+        <!-- Step-by-Step Equation Compression Journey (Expanded -> Compact) -->
+        <div class="annotated-eq" aria-labelledby="eq1-title">
+          <div class="eq-card-bar">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <button id="eqPrev" class="btn" type="button">Prev</button>
+              <button id="eqNext" class="btn btn-primary" type="button">Next</button>
+              <span id="eq1-title" class="eq-card-title">Equation (1) · From Expanded to Compact</span>
+            </div>
+            <div class="btn-seg" role="tablist" aria-label="Equation compression steps">
+              <button class="eq-step-tab active" type="button" data-eq="0">1 · Expanded</button>
+              <button class="eq-step-tab" type="button" data-eq="1">2 · Name \(\mu_{z_i}\)</button>
+              <button class="eq-step-tab" type="button" data-eq="2">3 · Collapse \(\Sigma\)</button>
+              <button class="eq-step-tab" type="button" data-eq="3">4 · Compact</button>
+            </div>
+          </div>
+
+          <!-- Eq Step 0: Expanded (live from Figure 1) -->
+          <div id="eqStage0" class="eq-expanded-wrap" role="tabpanel">
+            <div id="eqExpLive"></div>
+            <div class="eq-step-explain">
+              <strong>Step 1 of 4 (Expanded):</strong> Every laptop contributes \(\|x_i - \text{its router}\|_2^2\). Right now the formula is split across three rows because laptops connect to different routers (\(\mu_1\), \(\mu_2\), or \(\mu_3\)). Click <strong>Next</strong> to unify those three router names into one expression.
+            </div>
+          </div>
+
+          <!-- Eq Step 1: Substitute mu_1, mu_2, mu_3 -> mu_{z_i} -->
+          <div id="eqStage1" class="eq-expanded-wrap" role="tabpanel" hidden>
+            <div id="eqSubLive"></div>
+            <div class="eq-step-explain">
+              <strong>Step 2 of 4 (Unify the router name with \(\mu_{z_i}\)):</strong> Remember from Figure 1 that \(z_i\) stores which router number laptop \(i\) uses (\(1, 2,\) or \(3\)). So \(\mu_{z_i}\) is simply a two-step lookup: read \(z_i\), then grab that router’s coordinates (for example, \(z_1 = 1 \implies \mu_{z_1} = \mu_1\), \(z_6 = 2 \implies \mu_{z_6} = \mu_2\), \(z_{11} = 3 \implies \mu_{z_{11}} = \mu_3\)). Now all 15 terms share the exact same template \(\|x_i - \mu_{z_i}\|_2^2\). Click <strong>Next</strong> to collapse the sum.
+            </div>
+          </div>
+
+          <!-- Eq Step 2: Collapse the 15 identical terms into Sigma -->
+          <div id="eqStage2" role="tabpanel" hidden>
+            <div class="eq-collapse-box">
+              <div style="margin-bottom:4px;">
+                \[\underbrace{\|x_1 - \mu_{z_1}\|_2^2 \;+\; \|x_2 - \mu_{z_2}\|_2^2 \;+\; \cdots \;+\; \|x_{15} - \mu_{z_{15}}\|_2^2}_{15\text{ terms with the exact same shape } (i = 1, 2, \dots, 15)}\]
+              </div>
+              <div class="eq-collapse-arrow">&darr; &nbsp; replace repeated addition with summation \(\Sigma\) &nbsp; &darr;</div>
+              <div>
+                \[J \;=\; \sum_{i=1}^{15} \|x_i - \mu_{z_i}\|_2^2\]
+              </div>
+            </div>
+            <div class="eq-step-explain">
+              <strong>Step 3 of 4 (Collapse with \(\Sigma\)):</strong> Because all 15 terms now follow one uniform pattern \(\|x_i - \mu_{z_i}\|_2^2\), we replace the long list of plus signs with \(\sum_{i=1}^{15}\). Click <strong>Next</strong> to write the final general form for any dataset size \(N\).
+            </div>
+          </div>
+
+          <!-- Eq Step 3: Compact notation (general N + J(mu, z) + legend) -->
+          <div id="eqStage3" role="tabpanel" hidden>
+            <div class="annotated-eq-formula" role="math" aria-label="J of mu and z equals sum from i equals 1 to N of squared Euclidean norm of x_i minus mu_{z_i}">
+              <span class="eq-num">(1)</span>
+              \[\htmlClass{tok-j}{J(\mu, z)} \;=\; \sum_{i=1}^{N} \;\Bigl\|\,\htmlClass{tok-x}{x_i} \;-\; \htmlClass{tok-mu}{\mu}_{\htmlClass{tok-z}{z_i}}\,\Bigr\|_2^2\]
+            </div>
+
+            <div class="eq-step-explain">
+              <strong>Step 4 of 4 (Compact notation):</strong> Replace \(15\) with any dataset size \(N\), and write \(J(\mu, z)\) instead of \(J\) to remind us that the total cost depends on both the router locations \(\mu = (\mu_1, \dots, \mu_k)\) and the laptop assignments \(z = (z_1, \dots, z_N)\).
+            </div>
+
+            <div class="eq-legend">
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym tok-j">\(J(\mu, z)\)</span>
+                <span class="eq-leg-desc"><strong>Total clustering cost:</strong> smaller means laptops sit closer to their assigned routers.</span>
+              </div>
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym tok-x">\(x_i\)</span>
+                <span class="eq-leg-desc"><strong>Data point \(i\):</strong> the \((x, y)\) coordinates of laptop \(i\) on the floor.</span>
+              </div>
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym tok-mu">\(\mu_j\)</span>
+                <span class="eq-leg-desc"><strong>Centroid \(j\):</strong> the \((x, y)\) coordinates of router \(j\) (\(\mu_1, \mu_2, \mu_3\)).</span>
+              </div>
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym tok-z">\(z_i\)</span>
+                <span class="eq-leg-desc"><strong>Assignment of point \(i\):</strong> which router (\(1, 2,\) or \(3\)) laptop \(i\) connects to.</span>
+              </div>
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym tok-mu">\(\mu_{z_i}\)</span>
+                <span class="eq-leg-desc"><strong>Assigned centroid:</strong> the router coordinates looked up via \(z_i\).</span>
+              </div>
+              <div class="eq-leg-item">
+                <span class="eq-leg-sym">\(\|\cdot\|_2^2\)</span>
+                <span class="eq-leg-desc"><strong>Squared Euclidean distance:</strong> \(\Delta x^2 + \Delta y^2\), summed over all \(N\) points via \(\sum_{i=1}^N\).</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
+      <!-- SECTION 2: STEP-BY-STEP ALGORITHM + LIVE LATEX PSEUDOCODE -->
       <section aria-labelledby="interactive-heading">
-        <h2 id="interactive-heading"><span class="sec-num">2.</span>Interactive Walkthrough</h2>
-        <p>Step through Lloyd’s algorithm on 18 2D points with <span class="math-var">k</span> = 3. Use <strong>Random init</strong> and <strong>k-means++</strong> to observe how initialization affects both convergence speed and the final objective <span class="math-var">J</span>.</p>
+        <h2 id="interactive-heading"><span class="sec-num">2.</span>Lloyd’s Algorithm: Step by Step</h2>
+        <p>Step forward from raw points through <strong>init \(\mu\)</strong>, <strong>Assign</strong>, and <strong>Update \(\mu\)</strong>. The highlighted lines in <strong>Algorithm 1</strong> show the exact part running on the canvas right now.</p>
 
-        <figure class="figure-block">
+        <figure class="figure-block figure-wide">
           <div class="viz-card">
             <div class="viz-toolbar">
               <div class="viz-btns">
                 <button id="prevBtn" class="btn" type="button">Prev</button>
                 <button id="nextBtn" class="btn btn-primary" type="button">Next step</button>
                 <button id="playBtn" class="btn" type="button">Play</button>
-                <button id="randBtn" class="btn" type="button">Random init</button>
-                <button id="ppBtn" class="btn" type="button">k-means++</button>
+                <div class="btn-seg" role="group" aria-label="Dataset size">
+                  <button id="ds18Btn" class="active" type="button">18 pts (k=3)</button>
+                  <button id="ds48Btn" type="button">48 pts (k=4)</button>
+                </div>
+                <button id="randInitBtn" class="btn" type="button">Random init \(\mu\)</button>
+                <button id="newPtsBtn" class="btn" type="button">New random points</button>
               </div>
               <div class="viz-stats">
-                <span id="stepTag" style="color: var(--text-muted);">1/8</span>
-                <span id="costVal" class="cost-badge">J = —</span>
+                <span id="stepTag" style="color: var(--text-muted);">1/9</span>
+                <span id="costVal" class="cost-badge">J = --</span>
               </div>
             </div>
 
-            <div class="flow-strip" aria-label="Algorithm flowchart">
-              <span id="p-init" class="flow-pill">1. Init μ</span>
-              <span class="flow-arrow" aria-hidden="true">→</span>
-              <span id="p-assign" class="flow-pill">2. Assign nearest</span>
-              <span class="flow-arrow" aria-hidden="true">⇄</span>
-              <span id="p-update" class="flow-pill">3. Update μ (mean)</span>
-              <span class="flow-arrow" aria-hidden="true">→</span>
-              <span id="p-done" class="flow-pill">Converged</span>
+            <div class="viz-split">
+              <!-- Left: 2D Canvas -->
+              <div class="viz-canvas-pane">
+                <div class="viz-svg-wrap">
+                  <svg id="plot" class="viz-svg" viewBox="0 0 600 330" role="img" aria-label="Interactive 2D K-Means clustering canvas">
+                    <g id="grid"></g>
+                    <g id="links"></g>
+                    <g id="trails"></g>
+                    <g id="points"></g>
+                    <g id="centroids"></g>
+                  </svg>
+                </div>
+                <div class="viz-legend">
+                  <span class="legend-item"><span class="swatch-dot" style="background: var(--text-muted);"></span> Unassigned / data</span>
+                  <span class="legend-item"><span class="swatch-diamond" style="background: var(--c1);"></span> Centroids (\(\mu_j\))</span>
+                  <span class="legend-item">Dashed ring = switched cluster</span>
+                  <span class="legend-item">Dashed trail = centroid move</span>
+                </div>
+              </div>
+
+              <!-- Right: Synchronized LaTeX Algorithm Box -->
+              <div class="algo-box" aria-label="Algorithm 1: K-Means">
+                <div>
+                  <div class="algo-title"><strong>Algorithm 1</strong> &nbsp; K-Means (Lloyd’s Algorithm)</div>
+                  <ol class="algo-lines">
+                    <li id="alg-data" class="algo-line">
+                      <span class="ln">0</span>
+                      <span><span class="kw">Input:</span> points \(x_1, \dots, x_N \in \mathbb{R}^d\), clusters \(k\)</span>
+                    </li>
+                    <li id="alg-init" class="algo-line">
+                      <span class="ln">1</span>
+                      <span><span class="kw">init \(\mu\):</span> pick \(k\) starting centers \(\mu_1, \dots, \mu_k\) at random</span>
+                    </li>
+                    <li id="alg-loop" class="algo-line">
+                      <span class="ln">2</span>
+                      <span><span class="kw">repeat</span></span>
+                    </li>
+                    <li id="alg-assign-1" class="algo-line">
+                      <span class="ln">3</span>
+                      <span class="ind-1"><span class="kw">for</span> \(i = 1, \dots, N\) <span class="kw">do</span></span>
+                    </li>
+                    <li id="alg-assign-2" class="algo-line">
+                      <span class="ln">4</span>
+                      <span class="ind-2">\(z_i \leftarrow \arg\min_j \|x_i - \mu_j\|_2^2\)</span>
+                    </li>
+                    <li id="alg-update-1" class="algo-line">
+                      <span class="ln">5</span>
+                      <span class="ind-1"><span class="kw">for</span> \(j = 1, \dots, k\) <span class="kw">do</span></span>
+                    </li>
+                    <li id="alg-update-2" class="algo-line">
+                      <span class="ln">6</span>
+                      <span class="ind-2">\(\mu_j \leftarrow \frac{1}{|C_j|} \sum_{i \in C_j} x_i\)</span>
+                    </li>
+                    <li id="alg-done" class="algo-line">
+                      <span class="ln">7</span>
+                      <span><span class="kw">until</span> no \(z_i\) changes; <span class="kw">return</span> \((\mu, z)\)</span>
+                    </li>
+                  </ol>
+                </div>
+
+                <div id="algoNow" class="algo-now" aria-live="polite">
+                  <div id="algoNowLabel" class="algo-now-label">Happening now</div>
+                  <div id="algoNowText"></div>
+                </div>
+              </div>
             </div>
 
-            <div class="viz-svg-wrap">
-              <svg id="plot" class="viz-svg" viewBox="0 0 600 280" role="img" aria-label="Interactive 2D K-Means clustering plot with 18 points and 3 centroids">
-                <g id="grid"></g>
-                <g id="links"></g>
-                <g id="trails"></g>
-                <g id="points"></g>
-                <g id="centroids"></g>
-              </svg>
-            </div>
-
-            <p id="caption" class="viz-caption" aria-live="polite"></p>
-            <div class="viz-legend">
-              <span class="legend-item"><span class="swatch-diamond" style="background: var(--c1);"></span> Centroids (μ₁, μ₂, μ₃)</span>
-              <span class="legend-item"><span class="swatch-dot" style="background: var(--c2);"></span> Data points</span>
-              <span class="legend-item">Dashed ring = switched cluster</span>
-              <span class="legend-item">Dashed trail = centroid move</span>
-            </div>
+            <div id="f2Inspector" class="story-inspector f2-inspector" aria-live="polite"></div>
           </div>
-          <figcaption class="figure-caption"><strong>Figure 1.</strong> Lloyd’s algorithm running on 18 synthetic 2D points (<span class="math-var">k</span> = 3). Every Assign and Update step monotonically decreases (or preserves) the objective <span class="math-var">J</span>.</figcaption>
+          <figcaption class="figure-caption"><strong>Figure 2.</strong> Synchronized trace of Algorithm 1 on \(18\) points (\(k = 3\)) and \(48\) points (\(k = 4\)). On every <em>Update \(\mu\)</em> step, inspect the exact coordinate averaging below (or click any cluster tab \(\mu_j\)). Click <em>Random init \(\mu\)</em> repeatedly to see how starting positions affect the final clusters.</figcaption>
         </figure>
       </section>
 
-      <section aria-labelledby="loop-heading">
-        <h2 id="loop-heading"><span class="sec-num">3.</span>Lloyd’s Algorithm</h2>
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">Step 1</div>
-            <h3>Initialize</h3>
-            <p>Choose <span class="math-var">k</span> starting centroids <span class="math-var">μ</span><sub>1</sub>, …, <span class="math-var">μ<sub>k</sub></span> (uniformly or via <strong>k-means++</strong>).</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">Step 2</div>
-            <h3>Assign</h3>
-            <p>Hold <span class="math-var">μ</span> fixed; assign each point to its closest centroid: <code>argminⱼ ‖xᵢ − μⱼ‖²</code>.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">Step 3</div>
-            <h3>Update</h3>
-            <p>Hold <span class="math-var">z</span> fixed; move each <span class="math-var">μ<sub>j</sub></span> to its cluster’s arithmetic mean. Repeat 2–3 until assignments stabilize.</p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="toy-heading">
-        <h2 id="toy-heading"><span class="sec-num">4.</span>Worked 1D Example</h2>
-        <p>Consider four 1D points <code>{0, 2, 7, 9}</code> with <code>k = 2</code> and initial centroids <code>μ₁ = 0</code>, <code>μ₂ = 2</code>:</p>
-        <div class="calc-list">
-          <ul>
-            <li><strong>Iter 1 · Assign:</strong> <code>0 → C₁</code> (dist 0 vs 2); <code>2, 7, 9 → C₂</code> (closer to 2). Cost <code>J = 74</code>.</li>
-            <li><strong>Iter 1 · Update:</strong> <code>μ₁ = 0</code>, <code>μ₂ = (2 + 7 + 9) / 3 = 6</code>. Cost drops to <code>J = 26</code>.</li>
-            <li><strong>Iter 2 · Assign:</strong> midpoint is 3, so <code>2</code> switches to <code>C₁</code> (dist 2 vs 4) → <code>C₁ = {0, 2}</code>, <code>C₂ = {7, 9}</code>. Cost <code>J = 14</code>.</li>
-            <li><strong>Iter 2 · Update:</strong> <code>μ₁ = (0 + 2) / 2 = 1</code>, <code>μ₂ = (7 + 9) / 2 = 8</code>. Cost drops to <code>J = 4</code>.</li>
-            <li><strong>Iter 3 · Check:</strong> midpoint is 4.5 → no assignments change → <strong>converged</strong> with <code>J = (0−1)² + (2−1)² + (7−8)² + (9−8)² = 4</code>.</li>
-          </ul>
-        </div>
-      </section>
-
+      <!-- SECTION 3: VISUAL KEY PROPERTIES (ALL KATEX, NO K-MEANS++) -->
       <section aria-labelledby="facts-heading">
-        <h2 id="facts-heading"><span class="sec-num">5.</span>Key Properties</h2>
-        <div class="takeaways">
-          <ul>
-            <li><strong>Monotonic convergence:</strong> both Assign and Update can only lower (or leave unchanged) <span class="math-var">J</span>, and finitely many partitions exist, so the loop always terminates.</li>
-            <li><strong>Local optimum only:</strong> <span class="math-var">J</span> is non-convex jointly in (<span class="math-var">μ</span>, <span class="math-var">z</span>); convergence to the global minimum is not guaranteed and depends on initialization.</li>
-            <li><strong>Deterministic per start:</strong> given identical starting centroids (and no ties), K-Means produces the exact same clustering every time.</li>
-            <li><strong>Sensitive to outliers:</strong> squared error and cluster means are easily pulled toward extreme points.</li>
-            <li><strong>k-means++ initialization:</strong> pick <span class="math-var">μ</span><sub>1</sub> uniformly from the data, then sample each subsequent center with probability proportional to <code>D(x)²</code> (squared distance to the nearest already-chosen center) to spread centers apart.</li>
-          </ul>
+        <h2 id="facts-heading"><span class="sec-num">3.</span>Key Properties (Visualized)</h2>
+        <div class="prop-list">
+
+          <!-- Property 1: Monotonic J -->
+          <div class="prop-visual-card">
+            <div>
+              <h3>1. Monotonic convergence: \(J\) never increases</h3>
+              <p>Assign connects each point to a closer (or equal) center, and Update moves each center to its cluster’s mean. Since only finitely many partitions exist, K-Means always stops.</p>
+              <p class="prop-ex"><strong>Example:</strong> In Figure 2’s \(18\)-point run, \(J\) steps strictly down at every Assign and Update: \(384.7 \to 110.1 \to 65.9 \to 22.4 \to 14.6 \to 12.8\).</p>
+            </div>
+            <svg class="prop-svg" viewBox="0 0 264 134" role="img" aria-label="Chart showing cost J decreasing monotonically from 384.7 down to 12.8 across iterations">
+              <line x1="30" y1="106" x2="248" y2="106" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <line x1="30" y1="16" x2="30" y2="106" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <polyline points="48,24 86,80 124,90 162,99 200,101 238,102" fill="none" stroke="var(--c1)" stroke-width="2.1"/>
+              <circle cx="48" cy="24" r="4" fill="var(--c1)"/>
+              <text x="52" y="16" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--c1)">384.7</text>
+              <circle cx="86" cy="80" r="4" fill="var(--c2)"/>
+              <text x="88" y="72" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--c2)">110.1</text>
+              <circle cx="124" cy="90" r="4" fill="var(--c1)"/>
+              <text x="124" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--c1)">65.9</text>
+              <circle cx="162" cy="99" r="4" fill="var(--c2)"/>
+              <text x="162" y="90" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--c2)">22.4</text>
+              <circle cx="200" cy="101" r="4" fill="var(--c1)"/>
+              <circle cx="238" cy="102" r="4.5" fill="var(--c3)"/>
+              <text x="234" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--c3)">12.8</text>
+              <text x="48" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">A1</text>
+              <text x="86" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">U1</text>
+              <text x="124" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">A2</text>
+              <text x="162" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">U2</text>
+              <text x="200" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">A3</text>
+              <text x="238" y="121" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">U3</text>
+              <text x="15" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-muted)">J</text>
+            </svg>
+          </div>
+
+          <!-- Property 2: Local optimum on Figure 1's 15-laptop office map -->
+          <div class="prop-visual-card prop-stacked">
+            <div>
+              <h3>2. Local optimum only: starting \(\mu\) matters</h3>
+              <p>Because \(J(\mu, z)\) is non-convex jointly, a poor random initialization can trap K-Means in a suboptimal partition that stops early with a much higher cost.</p>
+              <p class="prop-ex"><strong>Example (Figure 1’s 15-laptop office floor):</strong> If two random starting routers land inside the left desk cluster, K-Means gets stuck splitting those \(5\) laptops while one green router stretches across all \(10\) top and right laptops (\(J = 52.8\)). A spread-out start puts one router per natural group (\(J = 9.8\), over \(5\times\) lower).</p>
+            </div>
+            <svg class="prop-svg" viewBox="0 0 620 214" role="img" aria-label="Figure 1 15-laptop office floor comparison: bad random start stuck at local minimum J=52.8 versus good start at global minimum J=9.8">
+              <!-- Left panel frame -->
+              <rect x="16" y="34" width="280" height="152" rx="4" fill="var(--surface-subtle)" opacity="0.55" stroke="var(--border)" stroke-width="1"/>
+              <text x="156" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c2)">Bad start · Local min · J = 52.8</text>
+              <line x1="46.8" y1="165.7" x2="44.0" y2="155.6" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="41.2" y1="145.5" x2="44.0" y2="155.6" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="55.2" y1="127.7" x2="72.9" y2="126.0" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="74.8" y1="120.1" x2="72.9" y2="126.0" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="88.8" y1="130.3" x2="72.9" y2="126.0" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="142.0" y1="74.5" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="156.0" y1="54.3" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="170.0" y1="77.1" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="184.0" y1="56.8" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="158.8" y1="89.7" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="223.2" y1="153.1" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="240.0" y1="127.7" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="256.8" y1="158.1" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="268.0" y1="135.3" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <line x1="242.8" y1="165.7" x2="204.2" y2="109.2" stroke="var(--c3)" stroke-width="1.2" opacity="0.4"/>
+              <circle cx="46.8" cy="165.7" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="41.2" cy="145.5" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="55.2" cy="127.7" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="74.8" cy="120.1" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="88.8" cy="130.3" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="142.0" cy="74.5" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="156.0" cy="54.3" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="170.0" cy="77.1" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="184.0" cy="56.8" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="158.8" cy="89.7" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="223.2" cy="153.1" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="240.0" cy="127.7" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="256.8" cy="158.1" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="268.0" cy="135.3" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="242.8" cy="165.7" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <polygon points="44.0,148.6 51.0,155.6 44.0,162.6 37.0,155.6" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="27" y="159" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c1)">μ₁</text>
+              <polygon points="72.9,119.0 79.9,126.0 72.9,133.0 65.9,126.0" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="82" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c2)">μ₂</text>
+              <polygon points="204.2,102.2 211.2,109.2 204.2,116.2 197.2,109.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="223" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c3)">μ₃</text>
+              <text x="156" y="202" text-anchor="middle" font-size="10" fill="var(--text-muted)">2 routers split left group; μ₃ stretches across 10 laptops</text>
+
+              <!-- Center divider -->
+              <line x1="310" y1="14" x2="310" y2="202" stroke="var(--border)" stroke-width="1"/>
+
+              <!-- Right panel frame -->
+              <rect x="324" y="34" width="280" height="152" rx="4" fill="var(--surface-subtle)" opacity="0.55" stroke="var(--border)" stroke-width="1"/>
+              <text x="464" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c3)">Good start · Global min · J = 9.8</text>
+              <line x1="354.8" y1="165.7" x2="369.4" y2="137.9" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="349.2" y1="145.5" x2="369.4" y2="137.9" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="363.2" y1="127.7" x2="369.4" y2="137.9" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="382.8" y1="120.1" x2="369.4" y2="137.9" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="396.8" y1="130.3" x2="369.4" y2="137.9" stroke="var(--c1)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="450.0" y1="74.5" x2="470.2" y2="70.5" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="464.0" y1="54.3" x2="470.2" y2="70.5" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="478.0" y1="77.1" x2="470.2" y2="70.5" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="492.0" y1="56.8" x2="470.2" y2="70.5" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="466.8" y1="89.7" x2="470.2" y2="70.5" stroke="var(--c2)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="531.2" y1="153.1" x2="554.2" y2="148.0" stroke="var(--c3)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="548.0" y1="127.7" x2="554.2" y2="148.0" stroke="var(--c3)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="564.8" y1="158.1" x2="554.2" y2="148.0" stroke="var(--c3)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="576.0" y1="135.3" x2="554.2" y2="148.0" stroke="var(--c3)" stroke-width="1.2" opacity="0.45"/>
+              <line x1="550.8" y1="165.7" x2="554.2" y2="148.0" stroke="var(--c3)" stroke-width="1.2" opacity="0.45"/>
+              <circle cx="354.8" cy="165.7" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="349.2" cy="145.5" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="363.2" cy="127.7" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="382.8" cy="120.1" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="396.8" cy="130.3" r="4.2" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="450.0" cy="74.5" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="464.0" cy="54.3" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="478.0" cy="77.1" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="492.0" cy="56.8" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="466.8" cy="89.7" r="4.2" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="531.2" cy="153.1" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="548.0" cy="127.7" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="564.8" cy="158.1" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="576.0" cy="135.3" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <circle cx="550.8" cy="165.7" r="4.2" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.2"/>
+              <polygon points="369.4,130.9 376.4,137.9 369.4,144.9 362.4,137.9" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="387" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c1)">μ₁</text>
+              <polygon points="470.2,63.5 477.2,70.5 470.2,77.5 463.2,70.5" fill="var(--c2)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="444" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c2)">μ₂</text>
+              <polygon points="554.2,141.0 561.2,148.0 554.2,155.0 547.2,148.0" fill="var(--c3)" stroke="var(--bg)" stroke-width="1.6"/>
+              <text x="531" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c3)">μ₃</text>
+              <text x="464" y="202" text-anchor="middle" font-size="10" fill="var(--text-muted)">1 router per natural desk group (5× lower cost)</text>
+            </svg>
+          </div>
+
+          <!-- Property 3: Outlier sensitivity + J cost explosion -->
+          <div class="prop-visual-card">
+            <div>
+              <h3>3. Sensitive to outliers (cost \(J\) explodes)</h3>
+              <p>Because K-Means minimizes squared distance \(J\), a single far-away point carries an enormous squared penalty. To avoid paying an even larger cost, the centroid gets dragged into empty space and \(J\) still explodes.</p>
+              <p class="prop-ex"><strong>Example:</strong> Cluster \(\{7, 9\}\) has \(\mu = 8.0\) and tiny cost \(J = (7-8)^2 + (9-8)^2 = 2.0\). Add one outlier at \(100\): keeping \(\mu = 8.0\) would add \((100-8)^2 = 8{,}464\) to \(J\), so K-Means pulls \(\mu\) to \(\frac{7 + 9 + 100}{3} \approx 38.7\). Even then, \(J\) jumps from \(2.0\) to \(5{,}644.7\) (nearly \(3{,}000\times\) higher).</p>
+            </div>
+            <svg class="prop-svg" viewBox="0 0 278 144" role="img" aria-label="Number line showing outlier at 100 dragging cluster mean from 8 to 38.7 and exploding squared cost J from 2.0 to 5,645">
+              <text x="14" y="20" font-size="10" font-weight="600" fill="var(--text-muted)">Without outlier</text>
+              <text x="264" y="20" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--c3)">J = 2.0</text>
+              <line x1="18" y1="44" x2="260" y2="44" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <circle cx="34" cy="44" r="4.5" fill="var(--c1)"/><circle cx="45" cy="44" r="4.5" fill="var(--c1)"/>
+              <polygon points="39.5,30 45.5,36 39.5,42 33.5,36" fill="var(--c3)"/>
+              <text x="56" y="39" font-size="10.5" font-weight="600" fill="var(--c3)">μ = 8.0</text>
+              <text x="39.5" y="59" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">7, 9</text>
+
+              <line x1="14" y1="71" x2="264" y2="71" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+
+              <text x="14" y="89" font-size="10" font-weight="600" fill="var(--text-muted)">Add outlier at 100</text>
+              <text x="264" y="89" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--c2)">J = 5,644.7</text>
+              <line x1="18" y1="114" x2="260" y2="114" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <circle cx="34" cy="114" r="4.5" fill="var(--c1)"/><circle cx="45" cy="114" r="4.5" fill="var(--c1)"/>
+              <circle cx="248" cy="114" r="5" fill="var(--c2)"/>
+              <text x="39.5" y="130" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">7, 9</text>
+              <text x="248" y="130" text-anchor="middle" font-size="10" font-weight="600" fill="var(--c2)">100</text>
+              <line x1="45" y1="106" x2="102" y2="106" stroke="var(--c2)" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <polygon points="109,100 115,106 109,112 103,106" fill="var(--c2)"/>
+              <text x="122" y="109" font-size="10.5" font-weight="600" fill="var(--c2)">μ = 38.7</text>
+            </svg>
+          </div>
+
+          <!-- Property 4: Deterministic -->
+          <div class="prop-visual-card">
+            <div>
+              <h3>4. Deterministic once initial \(\mu\) is fixed</h3>
+              <p>All randomness happens in Line 1 (\(\text{init }\mu\)). Inside the repeat loop (assuming no exact distance ties), every step is deterministic.</p>
+              <p class="prop-ex"><strong>Example:</strong> Running Figure 2 from the exact same starting centers \(\mu_1, \mu_2, \mu_3\) produces the exact same clusters and \(J = 12.8\) every single time.</p>
+            </div>
+            <svg class="prop-svg" viewBox="0 0 260 100" role="img" aria-label="Flow showing random init mu followed by deterministic assign and update loop">
+              <rect x="14" y="28" width="66" height="40" rx="6" fill="var(--c2)" opacity="0.14" stroke="var(--c2)" stroke-width="1.3"/>
+              <text x="47" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c2)">init μ</text>
+              <text x="47" y="59" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">random</text>
+              <line x1="80" y1="48" x2="104" y2="48" stroke="var(--text-muted)" stroke-width="1.5"/>
+              <polygon points="104,44 111,48 104,52" fill="var(--text-muted)"/>
+              <rect x="112" y="24" width="134" height="48" rx="6" fill="var(--c1)" opacity="0.12" stroke="var(--c1)" stroke-width="1.3"/>
+              <text x="179" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c1)">Assign ⇄ Update</text>
+              <text x="179" y="60" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">100% deterministic</text>
+            </svg>
+          </div>
+
         </div>
       </section>
     </article>
@@ -243,107 +617,545 @@
     </div>
   </footer>
 
+  <!-- Shared KaTeX helper -->
+  <script>
+    function renderTex(expr) {
+      return window.katex
+        ? katex.renderToString(expr, { throwOnError: false, strict: false, trust: true })
+        : expr;
+    }
+  </script>
+
+  <!-- SECTION 1 SCRIPT: Progressive Visual Objective Builder (Wi-Fi Routers & Laptops) -->
   <script>
     (function () {
-      var POINTS = [
-        [1.1, 1.0], [1.7, 1.9], [2.2, 0.8], [2.6, 2.0], [1.3, 2.4], [2.9, 1.3],
-        [4.2, 4.5], [4.8, 5.3], [5.3, 4.3], [5.8, 5.2], [6.2, 4.5], [5.0, 3.8],
-        [7.3, 1.4], [7.8, 2.4], [8.4, 1.1], [8.8, 2.2], [9.1, 1.5], [7.9, 0.9]
+      var PTS = [
+        [1.1, 0.8], [0.9, 1.6], [1.4, 2.3], [2.1, 2.6], [2.6, 2.2],
+        [4.5, 4.4], [5.0, 5.2], [5.5, 4.3], [6.0, 5.1], [5.1, 3.8],
+        [7.4, 1.3], [8.0, 2.3], [8.6, 1.1], [9.0, 2.0], [8.1, 0.8]
       ];
+      var OFF_MU = [[3.4, 2.3], [4.3, 3.6], [6.3, 2.6]];
+      var mu = OFF_MU.map(function (p) { return [p[0], p[1]]; });
       var COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)'];
-      var LABELS = ['μ₁', 'μ₂', 'μ₃'];
+      var LBLS = ['μ₁', 'μ₂', 'μ₃'];
+      var COLOR_NAMES = ['blue', 'orange', 'green'];
 
-      var PAD_L = 36, PAD_R = 22, PAD_T = 22, PAD_B = 28;
-      var W = 600, H = 280;
-      function sx(x) { return PAD_L + (x / 10) * (W - PAD_L - PAD_R); }
-      function sy(y) { return H - PAD_B - (y / 6) * (H - PAD_T - PAD_B); }
+      var W = 480, H = 300, PL = 30, PR = 18, PT = 22, PB = 26;
+      function sx(x) { return PL + (x / 10) * (W - PL - PR); }
+      function sy(y) { return H - PB - (y / 6) * (H - PT - PB); }
+      function ix(px) { return Math.max(0.3, Math.min(9.7, ((px - PL) / (W - PL - PR)) * 10)); }
+      function iy(py) { return Math.max(0.3, Math.min(5.7, ((H - PB - py) / (H - PT - PB)) * 6)); }
+      function d2(a, b) { return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]); }
 
-      function dist2(a, b) {
-        var dx = a[0] - b[0], dy = a[1] - b[1];
-        return dx * dx + dy * dy;
+      var gHtml = '';
+      for (var x = 0; x <= 10; x += 2) {
+        gHtml += '<line x1="' + sx(x) + '" y1="' + PT + '" x2="' + sx(x) + '" y2="' + (H - PB) + '" stroke="var(--border)" stroke-width="0.8" opacity="0.7"/>';
+        gHtml += '<text x="' + sx(x) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">' + x + '</text>';
+      }
+      for (var y = 0; y <= 6; y += 2) {
+        gHtml += '<line x1="' + PL + '" y1="' + sy(y) + '" x2="' + (W - PR) + '" y2="' + sy(y) + '" stroke="var(--border)" stroke-width="0.8" opacity="0.7"/>';
+        gHtml += '<text x="' + (PL - 7) + '" y="' + (sy(y) + 4) + '" text-anchor="end" font-size="11.5" fill="var(--text-muted)">' + y + '</text>';
+      }
+      document.getElementById('s-grid').innerHTML = gHtml;
+
+      var stage = 0;
+      var dragging = -1;
+      var focusIdx = 10; // Default spotlight on green laptop x11 = (7.4, 1.3)
+      var prevAsgn = null;
+      var switchMsg = '';
+      var svg = document.getElementById('storySvg');
+      var inspEl = document.getElementById('sInspector');
+      var nextCueEl = document.getElementById('sNextCue');
+      var eqExpEl = document.getElementById('eqExpLive');
+      var eqSubEl = document.getElementById('eqSubLive');
+
+      function renderExpandedEq(asgn) {
+        if (!eqExpEl) return;
+        var names = ['Blue router', 'Orange router', 'Green router'];
+        var totals = [0, 0, 0];
+        var expRows = [];
+        var subRows = [];
+
+        [0, 1, 2].forEach(function (j) {
+          var terms = [];
+          var subTerms = [];
+          var nums = [];
+          var sub = 0;
+          PTS.forEach(function (p, i) {
+            if (asgn[i] === j) {
+              var sq = d2(p, mu[j]);
+              sub += sq;
+              terms.push('\\|x_{' + (i + 1) + '} - \\mu_' + (j + 1) + '\\|_2^2');
+              subTerms.push('\\|x_{' + (i + 1) + '} - \\htmlClass{tok-mu}{\\mu}_{\\htmlClass{tok-z}{z_{' + (i + 1) + '}}}\\|_2^2');
+              nums.push(sq.toFixed(1));
+            }
+          });
+          totals[j] = sub;
+          var mathHtml = terms.length
+            ? '<div style="margin-bottom:3px;">' + renderTex(terms.join(' + ')) + '</div>' +
+              '<div style="color:var(--text-muted);font-size:0.84rem;">= ' + renderTex(nums.join(' + ')) + '</div>'
+            : '<span style="color:var(--text-muted);">No laptops assigned</span>';
+          expRows.push(
+            '<div class="eq-group-row" style="border-left-color:' + COLORS[j] + ';">' +
+              '<div class="eq-group-lbl" style="color:' + COLORS[j] + ';">' + names[j] + ' ' + renderTex('\\mu_' + (j + 1)) + '<div style="font-weight:400;color:var(--text-muted);font-size:0.72rem;">' + terms.length + ' laptop' + (terms.length === 1 ? '' : 's') + '</div></div>' +
+              '<div class="eq-group-math">' + mathHtml + '</div>' +
+              '<div class="eq-group-sum" style="color:' + COLORS[j] + ';">= ' + sub.toFixed(1) + '</div>' +
+            '</div>'
+          );
+
+          var subMathHtml = subTerms.length
+            ? renderTex(subTerms.join(' + '))
+            : '<span style="color:var(--text-muted);">No laptops assigned</span>';
+          subRows.push(
+            '<div class="eq-group-row" style="border-left-color:' + COLORS[j] + ';">' +
+              '<div class="eq-group-lbl" style="color:' + COLORS[j] + ';">Here ' + renderTex('z_i = ' + (j + 1)) + '<div style="font-weight:400;color:var(--text-muted);font-size:0.72rem;">so ' + renderTex('\\mu_{z_i} = \\mu_' + (j + 1)) + '</div></div>' +
+              '<div class="eq-group-math">' + subMathHtml + '</div>' +
+              '<div class="eq-group-sum" style="color:' + COLORS[j] + ';">= ' + sub.toFixed(1) + '</div>' +
+            '</div>'
+          );
+        });
+
+        var grand = totals[0] + totals[1] + totals[2];
+        var totalHtml = '<div class="eq-total-row">' +
+          '<span><strong>Total cost:</strong> ' + renderTex('J = ' + totals[0].toFixed(1) + ' + ' + totals[1].toFixed(1) + ' + ' + totals[2].toFixed(1)) + '</span>' +
+          '<span><strong>' + renderTex('J = ' + grand.toFixed(1)) + '</strong></span>' +
+          '</div>';
+        eqExpEl.innerHTML = expRows.join('') + totalHtml;
+        if (eqSubEl) eqSubEl.innerHTML = subRows.join('');
       }
 
-      function computeCost(assign, mu) {
+      function getAssign() {
+        return PTS.map(function (p) {
+          var best = 0, bd = Infinity;
+          for (var j = 0; j < 3; j++) {
+            var d = d2(p, mu[j]);
+            if (d < bd) { bd = d; best = j; }
+          }
+          return best;
+        });
+      }
+
+      function renderStory(justAdvanced) {
+        var nextBtn = document.getElementById('sNext');
+        var costBadge = document.getElementById('sCostBadge');
+        document.getElementById('sStepTag').textContent = (stage + 1) + '/5';
+        document.getElementById('sPrev').disabled = stage === 0;
+        nextBtn.disabled = stage === 4;
+        nextBtn.textContent = stage >= 3 ? 'Play' : 'Next';
+        document.getElementById('sSnap').hidden = stage !== 4;
+        document.getElementById('sReset').hidden = stage !== 4;
+
+        // Progressive reveal: only show steps 0..stage!
+        document.querySelectorAll('.story-step').forEach(function (btn) {
+          var st = Number(btn.dataset.stage);
+          btn.hidden = st > stage;
+          btn.classList.toggle('active', st === stage);
+          btn.classList.remove('reveal-in');
+          if (justAdvanced && st === stage) {
+            void btn.offsetWidth;
+            btn.classList.add('reveal-in');
+          }
+        });
+
+        if (stage < 3) {
+          nextCueEl.hidden = false;
+          nextCueEl.innerHTML = 'Click <strong>Next</strong> above to reveal step ' + (stage + 2) + ' of 4 &rarr;';
+        } else if (stage === 3) {
+          nextCueEl.hidden = false;
+          nextCueEl.innerHTML = 'Ready to try it? Click <strong>Play</strong> above to drag the routers yourself &rarr;';
+        } else {
+          nextCueEl.hidden = true;
+        }
+
+        var asgn = getAssign();
+        renderExpandedEq(asgn);
+        var totalJ = 0;
+        if (stage >= 2) {
+          PTS.forEach(function (p, i) { totalJ += d2(p, mu[asgn[i]]); });
+        }
+        costBadge.textContent = stage >= 3 ? ('J = ' + totalJ.toFixed(1)) : 'J = --';
+        costBadge.classList.toggle('is-highlight', stage === 4);
+
+        var fp = PTS[focusIdx];
+        var fCluster = asgn[focusIdx];
+        var fMu = mu[fCluster];
+        var linksEl = document.getElementById('s-links');
+        var triEl = document.getElementById('s-tri');
+        var annotEl = document.getElementById('s-annot');
+
+        if (stage === 2) {
+          var baseLinks = PTS.map(function (p, i) {
+            if (i === focusIdx) return '';
+            var j = asgn[i], m = mu[j];
+            return '<line x1="' + sx(p[0]) + '" y1="' + sy(p[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="1.1" opacity="0.22"/>';
+          }).join('');
+
+          var rulerLines = '';
+          var rulerBadges = '';
+          mu.forEach(function (m, j) {
+            var dist = Math.sqrt(d2(fp, m));
+            var win = j === fCluster;
+            var x1 = sx(fp[0]), y1 = sy(fp[1]), x2 = sx(m[0]), y2 = sy(m[1]);
+            var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            var stroke = win ? COLORS[j] : 'var(--text-muted)';
+            var dash = win ? '' : ' stroke-dasharray="4 3"';
+            var sw = win ? '2.4' : '1.4';
+            var op = win ? '0.95' : '0.65';
+            var tag = win ? (dist.toFixed(1) + ' ✓') : dist.toFixed(1);
+            var bw = win ? 42 : 34;
+            rulerLines += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + stroke + '" stroke-width="' + sw + '"' + dash + ' opacity="' + op + '"/>';
+            rulerBadges += '<rect x="' + (mx - bw / 2) + '" y="' + (my - 9) + '" width="' + bw + '" height="17" rx="4" fill="var(--bg)" stroke="' + stroke + '" stroke-width="1"/>' +
+              '<text x="' + mx + '" y="' + (my + 3) + '" text-anchor="middle" font-size="10.5" font-weight="' + (win ? '700' : '500') + '" fill="' + stroke + '">' + tag + '</text>';
+          });
+
+          linksEl.innerHTML = baseLinks + rulerLines;
+          triEl.innerHTML = '';
+          annotEl.innerHTML = rulerBadges +
+            '<text x="' + sx(fp[0]) + '" y="' + (sy(fp[1]) + 21) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">x' + (focusIdx + 1) + '</text>';
+        } else if (stage >= 3) {
+          linksEl.innerHTML = PTS.map(function (p, i) {
+            var j = asgn[i], m = mu[j];
+            var isF = i === focusIdx;
+            return '<line x1="' + sx(p[0]) + '" y1="' + sy(p[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="' + (isF ? '2.4' : '1.2') + '" opacity="' + (isF ? '0.95' : '0.24') + '"/>';
+          }).join('');
+
+          var x1 = sx(fp[0]), y1 = sy(fp[1]), x2 = sx(fMu[0]), y2 = sy(fMu[1]);
+          var dx = fp[0] - fMu[0], dy = fp[1] - fMu[1];
+          var sq = dx * dx + dy * dy;
+          var cornerX = x2, cornerY = y1;
+          var triLines = '';
+          var triBadges = '';
+          if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+            triLines += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + cornerX + '" y2="' + cornerY + '" stroke="' + COLORS[fCluster] + '" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.85"/>';
+            triLines += '<line x1="' + cornerX + '" y1="' + cornerY + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + COLORS[fCluster] + '" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.85"/>';
+            if (Math.abs(dx) > 0.45) {
+              var lx = (x1 + cornerX) / 2, ly = cornerY + (dy < 0 ? 15 : -13);
+              triBadges += '<rect x="' + (lx - 22) + '" y="' + (ly - 9) + '" width="44" height="15" rx="3" fill="var(--bg)" opacity="0.92"/>';
+              triBadges += '<text x="' + lx + '" y="' + (ly + 2) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="' + COLORS[fCluster] + '">Δx=' + Math.abs(dx).toFixed(1) + '</text>';
+            }
+            if (Math.abs(dy) > 0.35) {
+              var rx = cornerX + (dx < 0 ? 26 : -26), ry = (cornerY + y2) / 2;
+              triBadges += '<rect x="' + (rx - 22) + '" y="' + (ry - 8) + '" width="44" height="15" rx="3" fill="var(--bg)" opacity="0.92"/>';
+              triBadges += '<text x="' + rx + '" y="' + (ry + 3) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="' + COLORS[fCluster] + '">Δy=' + Math.abs(dy).toFixed(1) + '</text>';
+            }
+          }
+          var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          triBadges += '<rect x="' + (mx - 20) + '" y="' + (my - 9) + '" width="40" height="17" rx="4" fill="var(--bg)" stroke="' + COLORS[fCluster] + '" stroke-width="1.1"/>';
+          triBadges += '<text x="' + mx + '" y="' + (my + 3) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + COLORS[fCluster] + '">' + sq.toFixed(1) + '</text>';
+          triEl.innerHTML = triLines;
+          var lblX = dx > 0 ? (x1 + 18) : (x1 - 18);
+          var lblY = y1 + 15;
+          annotEl.innerHTML = triBadges +
+            '<text x="' + lblX + '" y="' + lblY + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">x' + (focusIdx + 1) + '</text>';
+        } else {
+          linksEl.innerHTML = '';
+          triEl.innerHTML = '';
+          annotEl.innerHTML = stage === 0
+            ? '<text x="' + sx(PTS[0][0]) + '" y="' + (sy(PTS[0][1]) + 20) + '" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">x₁=(' + PTS[0][0].toFixed(1) + ', ' + PTS[0][1].toFixed(1) + ')</text>'
+            : '';
+        }
+
+        document.getElementById('s-pts').innerHTML = PTS.map(function (p, i) {
+          var col = stage >= 2 ? COLORS[asgn[i]] : 'var(--text-muted)';
+          var isF = stage >= 2 && i === focusIdx;
+          var cls = stage >= 2 ? 'clickable-pt' : '';
+          var op = (stage >= 2 && !isF) ? '0.62' : '1';
+          var ring = isF ? '<circle cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="10" fill="none" stroke="var(--text)" stroke-width="1.8"/>' : '';
+          return '<g class="' + cls + '" data-pt="' + i + '" opacity="' + op + '">' + ring +
+            '<circle cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="' + (isF ? '6.2' : '5.2') + '" fill="' + col + '" stroke="var(--bg)" stroke-width="1.5"/>' +
+            '</g>';
+        }).join('');
+
+        var musEl = document.getElementById('s-mus');
+        if (stage >= 1) {
+          musEl.innerHTML = mu.map(function (m, j) {
+            var canDrag = stage === 4;
+            var cls = canDrag ? 'drag-centroid' : '';
+            var halo = canDrag ? '<circle cx="0" cy="0" r="16" fill="' + COLORS[j] + '" opacity="0.16"/>' : '';
+            return '<g class="' + cls + '" data-mu="' + j + '" transform="translate(' + sx(m[0]) + ',' + sy(m[1]) + ')">' +
+              halo +
+              '<polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill="' + COLORS[j] + '" stroke="var(--bg)" stroke-width="2"/>' +
+              '<text x="0" y="-13" text-anchor="middle" font-size="12" font-weight="700" fill="' + COLORS[j] + '">' + LBLS[j] + '</text>' +
+              '</g>';
+          }).join('');
+        } else {
+          musEl.innerHTML = '';
+        }
+
+        var idxNum = focusIdx + 1;
+        var clNum = fCluster + 1;
+        if (stage === 0) {
+          inspEl.innerHTML = '<p class="story-inspector-row"><strong>Floor map:</strong> ' + renderTex('15') + ' laptops plotted by their ' + renderTex('(x, y)') + ' coordinates in meters, e.g. ' + renderTex('x_1 = (1.1,\\, 0.8)') + '.</p>';
+        } else if (stage === 1) {
+          inspEl.innerHTML = '<p class="story-inspector-row"><strong>3 routers placed:</strong> ' +
+            renderTex('\\mu_1 = (' + mu[0][0].toFixed(1) + ',\\, ' + mu[0][1].toFixed(1) + ')') + ', &nbsp;' +
+            renderTex('\\mu_2 = (' + mu[1][0].toFixed(1) + ',\\, ' + mu[1][1].toFixed(1) + ')') + ', &nbsp;' +
+            renderTex('\\mu_3 = (' + mu[2][0].toFixed(1) + ',\\, ' + mu[2][1].toFixed(1) + ')') + '.</p>';
+        } else if (stage === 2) {
+          var ds = mu.map(function (m) { return Math.sqrt(d2(fp, m)).toFixed(1); });
+          inspEl.innerHTML =
+            '<p class="story-inspector-row"><strong>How laptop ' + renderTex('x_{' + idxNum + '} = (' + fp[0].toFixed(1) + ',\\, ' + fp[1].toFixed(1) + ')') + ' picks its router:</strong></p>' +
+            '<p class="story-inspector-row">Distance to ' + renderTex('\\mu_1') + ' is <strong>' + ds[0] + '</strong>, to ' + renderTex('\\mu_2') + ' is <strong>' + ds[1] + '</strong>, and to ' + renderTex('\\mu_3') + ' is <strong>' + ds[2] + '</strong> &rarr; closest is ' + renderTex('\\mu_' + clNum) + ', so ' + renderTex('z_{' + idxNum + '} = ' + clNum) + ' (<strong>' + COLOR_NAMES[fCluster] + '</strong>). <em>(Click any laptop to test it.)</em></p>';
+        } else {
+          var dxv = fp[0] - fMu[0], dyv = fp[1] - fMu[1];
+          var sqv = dxv * dxv + dyv * dyv;
+          var sumItem = stage === 4
+            ? '<li><span class="j-highlight">Sum across all 15 laptops: ' + renderTex('J = ' + totalJ.toFixed(1)) + '</span></li>'
+            : '<li>Sum across all 15 laptops: ' + renderTex('J = ' + totalJ.toFixed(1)) + '</li>';
+          var html =
+            '<p class="story-inspector-row"><strong>Spotlight on ' + renderTex('x_{' + idxNum + '} = (' + fp[0].toFixed(1) + ',\\, ' + fp[1].toFixed(1) + ')') + '</strong> &rarr; assigned router ' + renderTex('\\mu_{z_{' + idxNum + '}} = \\mu_' + clNum + ' = (' + fMu[0].toFixed(1) + ',\\, ' + fMu[1].toFixed(1) + ')') + ':</p>' +
+            '<ol class="insp-list">' +
+              '<li>Coordinate gap: ' + renderTex('x_{' + idxNum + '} - \\mu_' + clNum + ' = (' + dxv.toFixed(1) + ',\\, ' + dyv.toFixed(1) + ')') + '</li>' +
+              '<li>Squared distance: ' + renderTex('(' + dxv.toFixed(1) + ')^2 + (' + dyv.toFixed(1) + ')^2 = ' + sqv.toFixed(1)) + '</li>' +
+              sumItem +
+            '</ol>';
+          if (switchMsg) {
+            html += '<p class="story-inspector-row story-switch-note">' + switchMsg + '</p>';
+          } else if (stage === 4 && totalJ <= 9.85) {
+            html += '<p class="story-inspector-row story-switch-note" style="color:var(--success);">Nailed it! You hit the lowest possible cost on this floor: ' + renderTex('J = 9.8') + '. Moving any router away from its cluster’s mean can only increase ' + renderTex('J') + '.</p>';
+          } else if (stage === 4 && totalJ <= 11.2) {
+            html += '<p class="story-inspector-row story-switch-note" style="color:var(--success);">Very close! You reached ' + renderTex('J = ' + totalJ.toFixed(1)) + '. The lowest possible cost (best you can do with 3 routers here) is ' + renderTex('J = 9.8') + '; click <em>Snap ' + renderTex('\\mu') + ' to means</em> to jump to that optimal placement.</p>';
+          }
+          inspEl.innerHTML = html;
+        }
+      }
+
+      function svgCoords(evt) {
+        var rect = svg.getBoundingClientRect();
+        var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        var clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return [((clientX - rect.left) / rect.width) * W, ((clientY - rect.top) / rect.height) * H];
+      }
+
+      svg.addEventListener('pointerdown', function (evt) {
+        var muG = evt.target.closest('[data-mu]');
+        if (stage === 4 && muG) {
+          dragging = Number(muG.dataset.mu);
+          prevAsgn = getAssign();
+          switchMsg = '';
+          svg.setPointerCapture(evt.pointerId);
+          return;
+        }
+        var ptG = evt.target.closest('[data-pt]');
+        if (stage >= 2 && ptG) {
+          focusIdx = Number(ptG.dataset.pt);
+          renderStory(false);
+        }
+      });
+      svg.addEventListener('pointermove', function (evt) {
+        if (dragging === -1) return;
+        var xy = svgCoords(evt);
+        mu[dragging] = [ix(xy[0]), iy(xy[1])];
+        var nextAsgn = getAssign();
+        if (prevAsgn) {
+          var flipped = 0;
+          for (var i = 0; i < nextAsgn.length; i++) if (nextAsgn[i] !== prevAsgn[i]) flipped++;
+          if (flipped > 0) {
+            switchMsg = 'Why did colors change? Because router ' + renderTex('\\mu_' + (dragging + 1)) + ' (' + COLOR_NAMES[dragging] + ') moved closer than another router, ' + flipped + ' laptop' + (flipped === 1 ? '' : 's') + ' switched to its stronger signal!';
+            prevAsgn = nextAsgn;
+          }
+        }
+        renderStory(false);
+      });
+      svg.addEventListener('pointerup', function () { dragging = -1; });
+      svg.addEventListener('pointercancel', function () { dragging = -1; });
+
+      function setStage(nextStage, animate) {
+        stage = nextStage;
+        switchMsg = '';
+        if (stage === 2) focusIdx = 10; // Green laptop x11 for clearest 3-ruler fanout
+        if (stage === 3) focusIdx = 0;  // Blue laptop x1 for clearest Pythagorean right triangle
+        renderStory(animate);
+      }
+
+      document.getElementById('sPrev').addEventListener('click', function () { if (stage > 0) setStage(stage - 1, false); });
+      document.getElementById('sNext').addEventListener('click', function () { if (stage < 4) setStage(stage + 1, true); });
+      document.querySelectorAll('.story-step').forEach(function (btn) {
+        btn.addEventListener('click', function () { setStage(Number(btn.dataset.stage), false); });
+      });
+      document.getElementById('sSnap').addEventListener('click', function () {
+        var asgn = getAssign();
+        mu = mu.map(function (old, j) {
+          var cx = 0, cy = 0, cnt = 0;
+          PTS.forEach(function (p, i) { if (asgn[i] === j) { cx += p[0]; cy += p[1]; cnt++; } });
+          return cnt ? [cx / cnt, cy / cnt] : old;
+        });
+        var newAsgn = getAssign();
+        var snapJ = 0;
+        PTS.forEach(function (p, i) { snapJ += d2(p, mu[newAsgn[i]]); });
+        if (snapJ <= 9.85) {
+          switchMsg = '<span style="color:var(--success);">Snapped each router ' + renderTex('\\mu_j') + ' to its cluster’s exact mean: ' + renderTex('J = ' + snapJ.toFixed(1)) + '. This is the lowest possible cost (lower bound) for these 15 laptops; no router placement can beat it.</span>';
+        } else {
+          switchMsg = 'Snapped each router ' + renderTex('\\mu_j') + ' to its current cluster’s mean (' + renderTex('J = ' + snapJ.toFixed(1)) + '), the lowest cost for this grouping. Place one router in each of the 3 natural groups and snap again to hit the global best ' + renderTex('J = 9.8') + '.';
+        }
+        renderStory(false);
+      });
+      document.getElementById('sReset').addEventListener('click', function () {
+        mu = OFF_MU.map(function (p) { return [p[0], p[1]]; });
+        switchMsg = '';
+        renderStory(false);
+      });
+
+      // Equation (1) 4-step compression journey (Expanded -> Name mu_{z_i} -> Collapse Sigma -> Compact)
+      var eqStage = 0;
+      var eqPrevBtn = document.getElementById('eqPrev');
+      var eqNextBtn = document.getElementById('eqNext');
+      function renderEqStage() {
+        eqPrevBtn.disabled = eqStage === 0;
+        eqNextBtn.disabled = eqStage === 3;
+        for (var k = 0; k < 4; k++) {
+          document.getElementById('eqStage' + k).hidden = k !== eqStage;
+        }
+        document.querySelectorAll('.eq-step-tab').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.dataset.eq) === eqStage);
+        });
+      }
+      eqPrevBtn.addEventListener('click', function () { if (eqStage > 0) { eqStage--; renderEqStage(); } });
+      eqNextBtn.addEventListener('click', function () { if (eqStage < 3) { eqStage++; renderEqStage(); } });
+      document.querySelectorAll('.eq-step-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { eqStage = Number(btn.dataset.eq); renderEqStage(); });
+      });
+      renderEqStage();
+
+      renderStory(false);
+    })();
+  </script>
+
+  <!-- SECTION 2 SCRIPT: 18-pt & 48-pt Walkthrough + Live LaTeX Algorithm -->
+  <script>
+    (function () {
+      var DS_18 = {
+        k: 3,
+        points: [
+          [1.1, 1.0], [1.7, 1.9], [2.2, 0.8], [2.6, 2.0], [1.3, 2.4], [2.9, 1.3],
+          [4.2, 4.5], [4.8, 5.3], [5.3, 4.3], [5.8, 5.2], [6.2, 4.5], [5.0, 3.8],
+          [7.3, 1.4], [7.8, 2.4], [8.4, 1.1], [8.8, 2.2], [9.1, 1.5], [7.9, 0.9]
+        ],
+        defaultInit: [[1.1, 1.0], [1.7, 1.9], [1.3, 2.4]]
+      };
+
+      var DS_48 = {
+        k: 4,
+        points: [
+          [0.9, 0.9], [1.4, 1.5], [1.8, 0.7], [2.2, 1.7], [1.1, 2.1], [2.5, 1.1],
+          [1.6, 1.1], [2.8, 1.9], [0.8, 1.6], [2.0, 2.3], [2.9, 0.8], [1.3, 0.6],
+          [1.4, 4.3], [2.0, 5.1], [2.5, 4.4], [2.9, 5.3], [1.8, 4.8], [3.2, 4.6],
+          [2.3, 3.9], [1.2, 5.2], [2.7, 4.9], [3.4, 5.1], [1.6, 3.9], [2.2, 5.5],
+          [6.8, 4.4], [7.3, 5.2], [7.9, 4.5], [8.4, 5.3], [7.1, 4.8], [8.8, 4.6],
+          [7.6, 3.9], [6.6, 5.1], [8.2, 4.9], [9.1, 5.0], [7.4, 4.2], [8.5, 4.1],
+          [7.0, 1.2], [7.5, 2.0], [8.1, 0.9], [8.6, 2.1], [7.3, 1.6], [9.0, 1.4],
+          [7.9, 1.4], [8.3, 2.5], [6.7, 1.8], [9.2, 1.9], [7.6, 0.7], [8.7, 1.0]
+        ],
+        defaultInit: [[3.2, 4.6], [9.0, 1.4], [3.4, 5.1], [2.8, 1.9]]
+      };
+
+      var COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+      var LABELS = ['μ₁', 'μ₂', 'μ₃', 'μ₄'];
+
+      var PAD_L = 36, PAD_R = 20, PAD_T = 22, PAD_B = 28;
+      var W = 600, H = 330;
+      function sx(x) { return PAD_L + (x / 10) * (W - PAD_L - PAD_R); }
+      function sy(y) { return H - PAD_B - (y / 6) * (H - PAD_T - PAD_B); }
+      function dist2(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return dx * dx + dy * dy; }
+      function computeCost(pts, assign, mu) {
         var s = 0;
-        for (var i = 0; i < POINTS.length; i++) s += dist2(POINTS[i], mu[assign[i]]);
+        for (var i = 0; i < pts.length; i++) s += dist2(pts[i], mu[assign[i]]);
         return s;
       }
 
-      function buildTrace(initMu, initNote) {
+      function sampleRandomInit(pts, k) {
+        var pool = pts.map(function (_, i) { return i; });
+        for (var i = pool.length - 1; i > 0; i--) {
+          var r = Math.floor(Math.random() * (i + 1));
+          var tmp = pool[i]; pool[i] = pool[r]; pool[r] = tmp;
+        }
+        return pool.slice(0, k).map(function (idx) { return [pts[idx][0], pts[idx][1]]; });
+      }
+
+      function generateRandomBlobs(count, k) {
+        var centers = k === 3
+          ? [[2.0, 1.5], [5.1, 4.6], [8.2, 1.7]]
+          : [[1.9, 1.4], [2.2, 4.7], [7.9, 4.7], [8.1, 1.5]];
+        var pts = [];
+        for (var i = 0; i < count; i++) {
+          var c = centers[i % k];
+          var rx = (Math.random() + Math.random() - 1) * 1.45;
+          var ry = (Math.random() + Math.random() - 1) * 1.05;
+          pts.push([Math.max(0.5, Math.min(9.5, +(c[0] + rx).toFixed(2))), Math.max(0.4, Math.min(5.6, +(c[1] + ry).toFixed(2)))]);
+        }
+        return pts;
+      }
+
+      function buildTrace(pts, initMu) {
+        var k = initMu.length;
         var steps = [];
         var mu = initMu.map(function (p) { return [p[0], p[1]]; });
-        var assign = POINTS.map(function () { return -1; });
+        var assign = pts.map(function () { return -1; });
+        var muListTex = Array.from({ length: k }, function (_, j) { return '\\mu_' + (j + 1); }).join(',\\, ');
 
         steps.push({
-          phase: 'init',
-          mu: mu.map(function (p) { return [p[0], p[1]]; }),
-          prevMu: null,
-          assign: assign.slice(),
-          switched: [],
-          cost: null,
-          caption: initNote || 'Start with 18 points and k = 3 initial centroids (diamonds).'
+          phase: 'data', lines: ['alg-data'], showMu: false,
+          mu: mu.map(function (p) { return [p[0], p[1]]; }), prevMu: null,
+          assign: assign.slice(), switched: [], cost: null,
+          nowLabel: 'Happening now · Line 0 (Input)',
+          nowHtml: 'Placing ' + renderTex('N = ' + pts.length) + ' unlabeled points onto the canvas. No clusters or centroids yet.'
         });
 
-        for (var iter = 1; iter <= 15; iter++) {
-          var nextAssign = POINTS.map(function (p) {
+        steps.push({
+          phase: 'init', lines: ['alg-init'], showMu: true,
+          mu: mu.map(function (p) { return [p[0], p[1]]; }), prevMu: null,
+          assign: assign.slice(), switched: [], cost: null,
+          nowLabel: 'Happening now · Line 1 (init μ)',
+          nowHtml: 'Running <strong>init ' + renderTex('\\mu') + '</strong>: picking ' + renderTex('k = ' + k) + ' starting centroids (' + renderTex(muListTex) + ') at random.'
+        });
+
+        for (var iter = 1; iter <= 18; iter++) {
+          var nextAssign = pts.map(function (p) {
             var best = 0, bestD = Infinity;
-            for (var j = 0; j < mu.length; j++) {
+            for (var j = 0; j < k; j++) {
               var d = dist2(p, mu[j]);
               if (d < bestD) { bestD = d; best = j; }
             }
             return best;
           });
-
           var switched = [];
-          for (var i = 0; i < POINTS.length; i++) {
-            if (assign[i] !== nextAssign[i]) switched.push(i);
-          }
-
-          var cAssign = computeCost(nextAssign, mu);
+          for (var i = 0; i < pts.length; i++) if (assign[i] !== nextAssign[i]) switched.push(i);
+          var cAssign = computeCost(pts, nextAssign, mu);
 
           if (iter > 1 && switched.length === 0) {
             steps.push({
-              phase: 'done',
-              mu: mu.map(function (p) { return [p[0], p[1]]; }),
-              prevMu: null,
-              assign: nextAssign.slice(),
-              switched: [],
-              cost: cAssign,
-              caption: 'Iter ' + iter + ' check: 0 points switched clusters → Converged at J = ' + cAssign.toFixed(1) + '.'
+              phase: 'done', lines: ['alg-done'], showMu: true,
+              mu: mu.map(function (p) { return [p[0], p[1]]; }), prevMu: null,
+              assign: nextAssign.slice(), switched: [], cost: cAssign,
+              nowLabel: 'Happening now · Line 7 (Converged)',
+              nowHtml: 'Checked all ' + pts.length + ' points in iteration ' + iter + ': ' + renderTex('0') + ' assignments changed. Algorithm stops at ' + renderTex('J = ' + cAssign.toFixed(1)) + '.'
             });
             break;
           }
 
           steps.push({
-            phase: 'assign',
-            mu: mu.map(function (p) { return [p[0], p[1]]; }),
-            prevMu: null,
-            assign: nextAssign.slice(),
-            switched: iter === 1 ? [] : switched,
-            cost: cAssign,
-            caption: iter === 1
-              ? 'Iter 1 Assign: connect all 18 points to their nearest μ (J = ' + cAssign.toFixed(1) + ').'
-              : 'Iter ' + iter + ' Assign: ' + switched.length + ' point' + (switched.length === 1 ? '' : 's') + ' (ringed) switched to a closer μ (J = ' + cAssign.toFixed(1) + ').'
+            phase: 'assign', lines: ['alg-assign-1', 'alg-assign-2'], showMu: true,
+            mu: mu.map(function (p) { return [p[0], p[1]]; }), prevMu: null,
+            assign: nextAssign.slice(), switched: iter === 1 ? [] : switched, cost: cAssign,
+            nowLabel: 'Happening now · Lines 3–4 (Assign · Iter ' + iter + ')',
+            nowHtml: iter === 1
+              ? 'Connecting every point to its nearest centroid ' + renderTex('\\mu_j') + ' (' + renderTex('J = ' + cAssign.toFixed(1)) + ').'
+              : 'Re-assigning points to nearest updated ' + renderTex('\\mu_j') + ': <strong>' + switched.length + ' ringed point' + (switched.length === 1 ? '' : 's') + '</strong> switched clusters (' + renderTex('J = ' + cAssign.toFixed(1)) + ').'
           });
 
           var prevMu = mu.map(function (p) { return [p[0], p[1]]; });
           var nextMu = mu.map(function (old, j) {
             var sumX = 0, sumY = 0, cnt = 0;
-            for (var i = 0; i < POINTS.length; i++) {
-              if (nextAssign[i] === j) { sumX += POINTS[i][0]; sumY += POINTS[i][1]; cnt++; }
-            }
+            for (var i = 0; i < pts.length; i++) if (nextAssign[i] === j) { sumX += pts[i][0]; sumY += pts[i][1]; cnt++; }
             return cnt > 0 ? [sumX / cnt, sumY / cnt] : [old[0], old[1]];
           });
-
-          var cUpdate = computeCost(nextAssign, nextMu);
+          var cUpdate = computeCost(pts, nextAssign, nextMu);
           steps.push({
-            phase: 'update',
-            mu: nextMu.map(function (p) { return [p[0], p[1]]; }),
-            prevMu: prevMu,
-            assign: nextAssign.slice(),
-            switched: [],
-            cost: cUpdate,
-            caption: 'Iter ' + iter + ' Update: slide each μ to its cluster mean → J drops from ' + cAssign.toFixed(1) + ' to ' + cUpdate.toFixed(1) + '.'
+            phase: 'update', lines: ['alg-update-1', 'alg-update-2'], showMu: true,
+            mu: nextMu.map(function (p) { return [p[0], p[1]]; }), prevMu: prevMu,
+            assign: nextAssign.slice(), switched: [], cost: cUpdate, prevCost: cAssign,
+            nowLabel: 'Happening now · Lines 5–6 (Update μ · Iter ' + iter + ')',
+            nowHtml: 'Sliding each ' + renderTex('\\mu_j') + ' along its dashed trail to its cluster mean &rarr; ' + renderTex('J') + ' drops from ' + renderTex(cAssign.toFixed(1)) + ' to ' + renderTex(cUpdate.toFixed(1)) + '.'
           });
 
           assign = nextAssign;
@@ -352,60 +1164,181 @@
         return steps;
       }
 
-      function sampleKMeansPP() {
-        var chosen = [POINTS[Math.floor(Math.random() * POINTS.length)]];
-        while (chosen.length < 3) {
-          var weights = POINTS.map(function (p) {
-            var minD = Infinity;
-            for (var j = 0; j < chosen.length; j++) {
-              var d = dist2(p, chosen[j]);
-              if (d < minD) minD = d;
-            }
-            return minD;
-          });
-          var total = weights.reduce(function (a, b) { return a + b; }, 0);
-          var r = Math.random() * total;
-          var acc = 0, pick = 0;
-          for (var i = 0; i < weights.length; i++) {
-            acc += weights[i];
-            if (acc >= r) { pick = i; break; }
-          }
-          chosen.push(POINTS[pick]);
-        }
-        return chosen;
-      }
-
       var gridHtml = '';
       for (var x = 0; x <= 10; x += 2) {
         var px = sx(x);
-        gridHtml += '<line x1="' + px + '" y1="' + PAD_T + '" x2="' + px + '" y2="' + (H - PAD_B) + '" stroke="var(--border)" stroke-width="0.8" opacity="0.8"/>';
+        gridHtml += '<line x1="' + px + '" y1="' + PAD_T + '" x2="' + px + '" y2="' + (H - PAD_B) + '" stroke="var(--border)" stroke-width="0.8" opacity="0.75"/>';
         gridHtml += '<text x="' + px + '" y="' + (H - 9) + '" text-anchor="middle" font-size="12" fill="var(--text-muted)">' + x + '</text>';
       }
       for (var y = 0; y <= 6; y += 2) {
         var py = sy(y);
-        gridHtml += '<line x1="' + PAD_L + '" y1="' + py + '" x2="' + (W - PAD_R) + '" y2="' + py + '" stroke="var(--border)" stroke-width="0.8" opacity="0.8"/>';
+        gridHtml += '<line x1="' + PAD_L + '" y1="' + py + '" x2="' + (W - PAD_R) + '" y2="' + py + '" stroke="var(--border)" stroke-width="0.8" opacity="0.75"/>';
         gridHtml += '<text x="' + (PAD_L - 8) + '" y="' + (py + 4) + '" text-anchor="end" font-size="12" fill="var(--text-muted)">' + y + '</text>';
       }
       document.getElementById('grid').innerHTML = gridHtml;
 
-      document.getElementById('points').innerHTML = POINTS.map(function (p, i) {
-        return '<g id="pt-' + i + '">' +
-          '<circle class="pt-ring" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="10" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-dasharray="3 2" opacity="0"/>' +
-          '<circle class="pt-circle" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="5.5" fill="var(--text-muted)" stroke="var(--bg)" stroke-width="1.5"/>' +
-          '</g>';
-      }).join('');
-
-      document.getElementById('centroids').innerHTML = [0, 1, 2].map(function (j) {
-        return '<g id="cent-' + j + '" class="centroid-g">' +
-          '<polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill="' + COLORS[j] + '" stroke="var(--bg)" stroke-width="2"/>' +
-          '<text x="0" y="-13" text-anchor="middle" font-size="12" font-weight="700" fill="' + COLORS[j] + '">' + LABELS[j] + '</text>' +
-          '</g>';
-      }).join('');
-
-      var DEFAULT_INIT = [[1.1, 1.0], [2.6, 2.0], [4.2, 4.5]];
-      var steps = buildTrace(DEFAULT_INIT);
+      var activeDs = DS_18;
+      var currentPts = DS_18.points;
+      var currentK = DS_18.k;
+      var steps = buildTrace(currentPts, DS_18.defaultInit);
       var idx = 0;
       var timer = null;
+      var f2FocusCluster = 0;
+      var f2ManualCluster = false;
+      var f2InspectorEl = document.getElementById('f2Inspector');
+      var ALL_ALGO_IDS = ['alg-data', 'alg-init', 'alg-loop', 'alg-assign-1', 'alg-assign-2', 'alg-update-1', 'alg-update-2', 'alg-done'];
+
+      function pickDefaultUpdateCluster(s) {
+        var best = 0, bestScore = Infinity;
+        for (var j = 0; j < s.mu.length; j++) {
+          var cnt = 0;
+          for (var i = 0; i < currentPts.length; i++) if (s.assign[i] === j) cnt++;
+          if (cnt === 0) continue;
+          var score = (cnt >= 2 && cnt <= 6) ? cnt : (100 + cnt);
+          if (score < bestScore) { bestScore = score; best = j; }
+        }
+        return best;
+      }
+
+      function renderF2Inspector(s) {
+        if (!f2InspectorEl) return;
+        if (s.phase === 'data') {
+          f2InspectorEl.innerHTML =
+            '<div class="story-inspector-row"><strong>Line 0 (Input):</strong> ' +
+            renderTex('N = ' + currentPts.length) + ' unlabeled points placed on the canvas (no centroids yet). Click <em>Next step</em> to run <strong>init ' + renderTex('\\mu') + '</strong>.</div>';
+          return;
+        }
+        if (s.phase === 'init') {
+          var coords = s.mu.map(function (m, j) {
+            return renderTex('\\mu_' + (j + 1) + ' = (' + m[0].toFixed(1) + ',\\,' + m[1].toFixed(1) + ')');
+          }).join(', ');
+          f2InspectorEl.innerHTML =
+            '<div class="story-inspector-row"><strong>Line 1 (init ' + renderTex('\\mu') + '):</strong> Picked ' + renderTex('k = ' + currentK) + ' starting centers: ' + coords + '. Click <em>Next step</em> to assign each point to its closest centroid.</div>';
+          return;
+        }
+        if (s.phase === 'done') {
+          var finalMu = s.mu.map(function (m, j) {
+            return renderTex('\\mu_' + (j + 1) + ' = (' + m[0].toFixed(2) + ',\\,' + m[1].toFixed(2) + ')');
+          }).join(', ');
+          f2InspectorEl.innerHTML =
+            '<div class="story-inspector-row"><strong>Line 7 (Converged):</strong> Zero points switched clusters on this pass, so every centroid already sits at its cluster mean (' + finalMu + '). Final cost: ' + renderTex('J = ' + s.cost.toFixed(1)) + '.</div>';
+          return;
+        }
+        if (s.phase === 'assign') {
+          var pi = s.switched.length > 0 ? s.switched[0] : 0;
+          var p = currentPts[pi];
+          var win = s.assign[pi];
+          var dList = s.mu.map(function (m, j) {
+            var d = dist2(p, m).toFixed(2);
+            return renderTex('d^2(x_{' + (pi + 1) + '},\\mu_' + (j + 1) + ') = ' + d);
+          }).join(', ');
+          f2InspectorEl.innerHTML =
+            '<div class="story-inspector-row"><strong>Lines 3–4 (Assign):</strong> Each point computes its squared distance to all ' + renderTex('k = ' + currentK) + ' centroids and picks the smallest (total ' + renderTex('J = ' + s.cost.toFixed(1)) + ').</div>' +
+            '<div class="story-inspector-row"><strong>Example check on ' + renderTex('x_{' + (pi + 1) + '} = (' + p[0].toFixed(1) + ',\\,' + p[1].toFixed(1) + ')') + ':</strong> ' + dList + ' ' + renderTex('\\to') + ' smallest is <strong style="color:' + COLORS[win] + ';">' + renderTex('\\mu_' + (win + 1)) + '</strong>. Click <em>Next step</em> to see the exact mean calculation for <strong>Update ' + renderTex('\\mu') + '</strong>.</div>';
+          return;
+        }
+
+        // phase === 'update': show full toy arithmetic for moving the focused centroid to its cluster mean
+        var fc = f2FocusCluster;
+        var members = [];
+        for (var i = 0; i < currentPts.length; i++) if (s.assign[i] === fc) members.push({ idx: i, pt: currentPts[i] });
+
+        var tabsHtml = s.mu.map(function (_, j) {
+          var cnt = 0;
+          for (var i2 = 0; i2 < currentPts.length; i2++) if (s.assign[i2] === j) cnt++;
+          var isAct = j === fc;
+          var styleStr = isAct ? ' style="border-color:' + COLORS[j] + ';color:' + COLORS[j] + ';"' : '';
+          return '<button type="button" class="f2-cluster-btn' + (isAct ? ' active' : '') + '" data-cluster="' + j + '"' + styleStr + '>' +
+            renderTex('\\mu_' + (j + 1)) + ' (' + cnt + ' pts)</button>';
+        }).join('');
+
+        var headHtml =
+          '<div class="f2-calc-head">' +
+            '<div class="f2-calc-title"><strong>Lines 5–6 (Update ' + renderTex('\\mu') + '):</strong> exact mean calculation for <span style="color:' + COLORS[fc] + ';font-weight:700;">' + renderTex('\\mu_' + (fc + 1)) + '</span> (click a tab or centroid to inspect another cluster)</div>' +
+            '<div class="f2-cluster-tabs">' + tabsHtml + '</div>' +
+          '</div>';
+
+        if (members.length === 0) {
+          f2InspectorEl.innerHTML = headHtml +
+            '<div class="story-inspector-row">Cluster ' + renderTex('C_' + (fc + 1)) + ' currently has ' + renderTex('0') + ' assigned points, so ' + renderTex('\\mu_' + (fc + 1)) + ' stays at ' + renderTex('(' + s.mu[fc][0].toFixed(2) + ',\\,' + s.mu[fc][1].toFixed(2) + ')') + '.</div>';
+        } else {
+          var n = members.length;
+          var sumX = 0, sumY = 0, oldCJ = 0, newCJ = 0;
+          var oldM = s.prevMu[fc], newM = s.mu[fc];
+          members.forEach(function (m) {
+            sumX += m.pt[0]; sumY += m.pt[1];
+            oldCJ += dist2(m.pt, oldM);
+            newCJ += dist2(m.pt, newM);
+          });
+
+          var showAll = n <= 6;
+          var ptListTex = showAll
+            ? members.map(function (m) { return '(' + m.pt[0].toFixed(1) + ',\\,' + m.pt[1].toFixed(1) + ')'; }).join(',\\; ')
+            : members.slice(0, 3).map(function (m) { return '(' + m.pt[0].toFixed(1) + ',\\,' + m.pt[1].toFixed(1) + ')'; }).join(',\\; ') + ',\\; \\dots,\\; (' + members[n - 1].pt[0].toFixed(1) + ',\\,' + members[n - 1].pt[1].toFixed(1) + ')';
+
+          var xSumTerms = showAll
+            ? members.map(function (m) { return m.pt[0].toFixed(1); }).join(' + ')
+            : members.slice(0, 3).map(function (m) { return m.pt[0].toFixed(1); }).join(' + ') + ' + \\dots + ' + members[n - 1].pt[0].toFixed(1);
+          var ySumTerms = showAll
+            ? members.map(function (m) { return m.pt[1].toFixed(1); }).join(' + ')
+            : members.slice(0, 3).map(function (m) { return m.pt[1].toFixed(1); }).join(' + ') + ' + \\dots + ' + members[n - 1].pt[1].toFixed(1);
+
+          var xEq = '\\mu_{' + (fc + 1) + ',x}^{\\text{new}} = \\dfrac{' + xSumTerms + '}{' + n + '} = \\dfrac{' + sumX.toFixed(1) + '}{' + n + '} = ' + newM[0].toFixed(2);
+          var yEq = '\\mu_{' + (fc + 1) + ',y}^{\\text{new}} = \\dfrac{' + ySumTerms + '}{' + n + '} = \\dfrac{' + sumY.toFixed(1) + '}{' + n + '} = ' + newM[1].toFixed(2);
+
+          f2InspectorEl.innerHTML = headHtml +
+            '<ol class="insp-list">' +
+              '<li><strong>Points in cluster ' + renderTex('C_' + (fc + 1)) + ' (' + n + ' points):</strong> ' + renderTex(ptListTex) + '</li>' +
+              '<li><strong>Average ' + renderTex('x') + '-coordinates:</strong> ' + renderTex(xEq) + '</li>' +
+              '<li><strong>Average ' + renderTex('y') + '-coordinates:</strong> ' + renderTex(yEq) + '</li>' +
+              '<li><strong>Move &amp; cost drop:</strong> ' + renderTex('\\mu_' + (fc + 1)) + ' slides from ' +
+                renderTex('(' + oldM[0].toFixed(2) + ',\\,' + oldM[1].toFixed(2) + ') \\to (' + newM[0].toFixed(2) + ',\\,' + newM[1].toFixed(2) + ')') +
+                ', cutting cluster ' + renderTex('C_' + (fc + 1)) + '’s error from ' + renderTex(oldCJ.toFixed(1) + ' \\to ' + newCJ.toFixed(1)) +
+                ' (total ' + renderTex('J: ' + s.prevCost.toFixed(1) + ' \\to ' + s.cost.toFixed(1)) + ').</li>' +
+            '</ol>';
+        }
+
+        f2InspectorEl.querySelectorAll('.f2-cluster-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            f2FocusCluster = parseInt(btn.getAttribute('data-cluster'), 10);
+            f2ManualCluster = true;
+            render();
+          });
+        });
+      }
+
+      function rebuildDom() {
+        var rPt = currentPts.length > 25 ? 4.6 : 5.6;
+        var rRing = currentPts.length > 25 ? 8.5 : 10;
+        document.getElementById('points').innerHTML = currentPts.map(function (p, i) {
+          return '<g id="pt-' + i + '">' +
+            '<circle class="pt-ring" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="' + rRing + '" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-dasharray="3 2" opacity="0"/>' +
+            '<circle class="pt-circle" cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="' + rPt + '" fill="var(--text-muted)" stroke="var(--bg)" stroke-width="1.4"/>' +
+            '</g>';
+        }).join('');
+
+        var centHtml = '';
+        for (var j = 0; j < currentK; j++) {
+          centHtml += '<g id="cent-' + j + '" class="centroid-g" data-cluster="' + j + '" opacity="0" style="cursor:pointer;">' +
+            '<circle class="cent-halo" cx="0" cy="0" r="13.5" fill="none" stroke="' + COLORS[j] + '" stroke-width="1.8" stroke-dasharray="3 2" opacity="0"/>' +
+            '<polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill="' + COLORS[j] + '" stroke="var(--bg)" stroke-width="2"/>' +
+            '<text x="0" y="-17" text-anchor="middle" font-size="12" font-weight="700" fill="' + COLORS[j] + '" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;">' + LABELS[j] + '</text>' +
+            '</g>';
+        }
+        document.getElementById('centroids').innerHTML = centHtml;
+        for (var j2 = 0; j2 < currentK; j2++) {
+          (function (cj) {
+            var cg = document.getElementById('cent-' + cj);
+            if (cg) cg.addEventListener('click', function () {
+              if (steps[idx].phase === 'update') {
+                f2FocusCluster = cj;
+                f2ManualCluster = true;
+                render();
+              }
+            });
+          })(j2);
+        }
+      }
 
       function stopPlay() {
         if (timer) { clearInterval(timer); timer = null; }
@@ -414,90 +1347,117 @@
 
       function render() {
         var s = steps[idx];
+        if (s.phase === 'update' && (!f2ManualCluster || f2FocusCluster >= s.mu.length)) {
+          f2FocusCluster = pickDefaultUpdateCluster(s);
+        }
+
         document.getElementById('stepTag').textContent = (idx + 1) + '/' + steps.length;
-        document.getElementById('costVal').textContent = s.cost === null ? 'J = —' : 'J = ' + s.cost.toFixed(1);
-        document.getElementById('caption').textContent = s.caption;
+        document.getElementById('costVal').textContent = s.cost === null ? 'J = --' : 'J = ' + s.cost.toFixed(1);
         document.getElementById('prevBtn').disabled = idx === 0;
         document.getElementById('nextBtn').disabled = idx === steps.length - 1;
 
-        ['init', 'assign', 'update', 'done'].forEach(function (p) {
-          var el = document.getElementById('p-' + p);
+        ALL_ALGO_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
           el.classList.remove('active', 'done');
-          if (s.phase === p) el.classList.add(p === 'done' ? 'done' : 'active');
+          if (s.lines.indexOf(id) !== -1) el.classList.add(s.phase === 'done' ? 'done' : 'active');
         });
 
+        var nowBox = document.getElementById('algoNow');
+        nowBox.classList.toggle('is-done', s.phase === 'done');
+        document.getElementById('algoNowLabel').textContent = s.nowLabel;
+        document.getElementById('algoNowText').innerHTML = s.nowHtml;
+
+        var isUpd = s.phase === 'update';
         var linksEl = document.getElementById('links');
-        if (s.assign[0] !== -1) {
-          linksEl.innerHTML = POINTS.map(function (p, i) {
-            var j = s.assign[i];
-            var m = s.mu[j];
-            return '<line x1="' + sx(p[0]) + '" y1="' + sy(p[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="1.3" opacity="0.34"/>';
-          }).join('');
-        } else {
-          linksEl.innerHTML = '';
-        }
+        linksEl.innerHTML = s.assign[0] !== -1 ? currentPts.map(function (p, i) {
+          var j = s.assign[i], m = s.mu[j];
+          var isFoc = isUpd && j === f2FocusCluster;
+          var op = isUpd ? (isFoc ? '0.62' : '0.14') : (currentPts.length > 25 ? '0.26' : '0.35');
+          var sw = isFoc ? (currentPts.length > 25 ? '1.35' : '1.7') : (currentPts.length > 25 ? '1.0' : '1.3');
+          return '<line x1="' + sx(p[0]) + '" y1="' + sy(p[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="' + sw + '" opacity="' + op + '"/>';
+        }).join('') : '';
 
         var trailsEl = document.getElementById('trails');
-        if (s.prevMu) {
-          trailsEl.innerHTML = s.mu.map(function (m, j) {
-            var pm = s.prevMu[j];
-            if (dist2(pm, m) < 0.001) return '';
-            return '<circle cx="' + sx(pm[0]) + '" cy="' + sy(pm[1]) + '" r="3.5" fill="none" stroke="' + COLORS[j] + '" stroke-width="1.5" opacity="0.7"/>' +
-              '<line x1="' + sx(pm[0]) + '" y1="' + sy(pm[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="1.9" stroke-dasharray="4 3" opacity="0.85"/>';
-          }).join('');
-        } else {
-          trailsEl.innerHTML = '';
-        }
+        trailsEl.innerHTML = s.prevMu ? s.mu.map(function (m, j) {
+          var pm = s.prevMu[j];
+          if (dist2(pm, m) < 0.001) return '';
+          var isFoc = isUpd && j === f2FocusCluster;
+          return '<circle cx="' + sx(pm[0]) + '" cy="' + sy(pm[1]) + '" r="' + (isFoc ? '4.2' : '3.2') + '" fill="none" stroke="' + COLORS[j] + '" stroke-width="' + (isFoc ? '2' : '1.4') + '" opacity="' + (isFoc ? '0.95' : '0.45') + '"/>' +
+            '<line x1="' + sx(pm[0]) + '" y1="' + sy(pm[1]) + '" x2="' + sx(m[0]) + '" y2="' + sy(m[1]) + '" stroke="' + COLORS[j] + '" stroke-width="' + (isFoc ? '2.6' : '1.6') + '" stroke-dasharray="4 3" opacity="' + (isFoc ? '1' : '0.45') + '"/>';
+        }).join('') : '';
 
-        POINTS.forEach(function (_, i) {
+        currentPts.forEach(function (_, i) {
           var g = document.getElementById('pt-' + i);
+          if (!g) return;
           var a = s.assign[i];
-          g.querySelector('.pt-circle').setAttribute('fill', a === -1 ? 'var(--text-muted)' : COLORS[a]);
+          var circle = g.querySelector('.pt-circle');
+          circle.setAttribute('fill', a === -1 ? 'var(--text-muted)' : COLORS[a]);
+          circle.setAttribute('opacity', isUpd && a !== f2FocusCluster ? '0.42' : '1');
           g.querySelector('.pt-ring').setAttribute('opacity', s.switched.indexOf(i) !== -1 ? '1' : '0');
         });
 
         s.mu.forEach(function (m, j) {
-          document.getElementById('cent-' + j).setAttribute('transform', 'translate(' + sx(m[0]) + ', ' + sy(m[1]) + ')');
+          var cg = document.getElementById('cent-' + j);
+          if (!cg) return;
+          cg.setAttribute('opacity', s.showMu ? (isUpd && j !== f2FocusCluster ? '0.55' : '1') : '0');
+          cg.setAttribute('transform', 'translate(' + sx(m[0]) + ', ' + sy(m[1]) + ')');
+          var halo = cg.querySelector('.cent-halo');
+          if (halo) halo.setAttribute('opacity', isUpd && j === f2FocusCluster ? '0.9' : '0');
         });
+
+        renderF2Inspector(s);
       }
 
-      document.getElementById('prevBtn').addEventListener('click', function () {
+      function loadDataset(ds) {
         stopPlay();
-        if (idx > 0) { idx--; render(); }
-      });
-      document.getElementById('nextBtn').addEventListener('click', function () {
-        stopPlay();
-        if (idx < steps.length - 1) { idx++; render(); }
-      });
+        activeDs = ds;
+        currentPts = ds.points;
+        currentK = ds.k;
+        f2ManualCluster = false;
+        document.getElementById('ds18Btn').classList.toggle('active', ds === DS_18);
+        document.getElementById('ds48Btn').classList.toggle('active', ds === DS_48);
+        rebuildDom();
+        steps = buildTrace(currentPts, ds.defaultInit);
+        idx = 0;
+        render();
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', function () { stopPlay(); if (idx > 0) { idx--; f2ManualCluster = false; render(); } });
+      document.getElementById('nextBtn').addEventListener('click', function () { stopPlay(); if (idx < steps.length - 1) { idx++; f2ManualCluster = false; render(); } });
       document.getElementById('playBtn').addEventListener('click', function () {
         if (timer) { stopPlay(); return; }
-        if (idx === steps.length - 1) { idx = 0; render(); }
+        if (idx === steps.length - 1) { idx = 0; f2ManualCluster = false; render(); }
         document.getElementById('playBtn').textContent = 'Pause';
-        timer = setInterval(function () {
-          if (idx < steps.length - 1) { idx++; render(); }
-          else { stopPlay(); }
-        }, 950);
+        timer = setInterval(function () { if (idx < steps.length - 1) { idx++; f2ManualCluster = false; render(); } else stopPlay(); }, 1150);
       });
-      document.getElementById('randBtn').addEventListener('click', function () {
-        stopPlay();
-        var pool = POINTS.map(function (_, i) { return i; });
-        for (var i = pool.length - 1; i > 0; i--) {
-          var r = Math.floor(Math.random() * (i + 1));
-          var tmp = pool[i]; pool[i] = pool[r]; pool[r] = tmp;
-        }
-        steps = buildTrace([POINTS[pool[0]], POINTS[pool[1]], POINTS[pool[2]]], 'Random init: 3 points sampled uniformly as starting centroids.');
-        idx = 0;
-        render();
+      document.getElementById('ds18Btn').addEventListener('click', function () { loadDataset(DS_18); });
+      document.getElementById('ds48Btn').addEventListener('click', function () { loadDataset(DS_48); });
+      document.getElementById('randInitBtn').addEventListener('click', function () {
+        stopPlay(); f2ManualCluster = false; steps = buildTrace(currentPts, sampleRandomInit(currentPts, currentK)); idx = 1; render();
       });
-      document.getElementById('ppBtn').addEventListener('click', function () {
-        stopPlay();
-        steps = buildTrace(sampleKMeansPP(), 'k-means++ init: centers sampled with probability proportional to D(x)².');
-        idx = 0;
-        render();
+      document.getElementById('newPtsBtn').addEventListener('click', function () {
+        stopPlay(); f2ManualCluster = false; currentPts = generateRandomBlobs(activeDs.points.length, currentK); rebuildDom();
+        steps = buildTrace(currentPts, sampleRandomInit(currentPts, currentK)); idx = 0; render();
       });
 
+      rebuildDom();
       render();
     })();
+  </script>
+
+  <!-- Render all static LaTeX math across the entire page (with trust:true for color classes in Equation 1) -->
+  <script>
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false,
+        trust: true
+      });
+    }
   </script>
 </body>
 </html>

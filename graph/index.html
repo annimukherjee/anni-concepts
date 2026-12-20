@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept Graph | Anni Concepts</title>
+  <meta name="description" content="Explore how published notes on Anni Concepts connect across broad domains like Unsupervised Learning, Probability, Reinforcement Learning, and Deep Learning." />
+  <meta name="author" content="Aniruddha Mukherjee" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://annimukherjee.github.io/anni-concepts/graph/" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Anni Concepts RSS Feed" href="https://annimukherjee.github.io/anni-concepts/feed.xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../assets/style.css?v=16" />
+  <script src="../assets/theme.js?v=2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="../">
+        <img src="../assets/favicon.svg" alt="" width="22" height="22" />
+        <span>Anni Concepts</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="../">Notes</a>
+        <a href="./" style="color: var(--text); font-weight: 600;">Graph</a>
+        <a href="../feed.xml">RSS</a>
+        <a href="https://github.com/annimukherjee/anni-concepts" rel="noopener">GitHub</a>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content" class="container">
+    <header class="article-header">
+      <p class="kicker">Semantic Map</p>
+      <h1>Concept Graph</h1>
+      <p class="article-lead">Published notes connected to their broad topic areas. Click any note or domain circle to inspect it.</p>
+    </header>
+
+    <figure class="figure-block figure-wide">
+      <div class="viz-card">
+        <div class="graph-layout">
+          <div class="viz-canvas-pane">
+            <svg id="graphSvg" class="graph-svg" viewBox="0 0 640 404" role="img" aria-label="Concept graph connecting published notes to broad domain hubs">
+              <g id="g-edges"></g>
+              <g id="g-domains"></g>
+              <g id="g-posts"></g>
+            </svg>
+            <div class="viz-legend">
+              <span class="legend-item"><span class="swatch-dot" style="background: transparent; border: 1.8px solid var(--c1); width: 12px; height: 12px; opacity: 0.75;"></span> Broad domain hub</span>
+              <span class="legend-item"><span class="swatch-dot" style="background: var(--c1); width: 10px; height: 10px;"></span> Published note (click to inspect or open)</span>
+            </div>
+          </div>
+
+          <aside class="graph-sidebar" aria-live="polite">
+            <div id="graphPanel" class="graph-panel">
+              <div>
+                <h2 id="gpTitle">How K-Means Clustering Works</h2>
+                <div class="section-label" style="margin: 12px 0 7px;">Connected to</div>
+                <div id="gpNeighbors" class="graph-neighbors"></div>
+              </div>
+              <div id="gpAction"></div>
+            </div>
+
+            <div class="upcoming-box">
+              <div class="section-label" style="margin-bottom: 8px;">Upcoming Notes</div>
+              <ul id="upcomingList" class="upcoming-list"></ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </figure>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Aniruddha Mukherjee · <a href="../">Anni Concepts</a></span>
+      <span><a href="../feed.xml">RSS Feed</a> · <a href="../sitemap.xml">Sitemap</a></span>
+    </div>
+  </footer>
+
+  <script src="../assets/concepts-graph.js?v=3"></script>
+  <script>
+    (function () {
+      var data = window.CONCEPTS_GRAPH;
+      var domains = data.domains;
+      var posts = data.posts;
+      var byId = {};
+      domains.forEach(function (d) { byId[d.id] = Object.assign({ kind: 'domain' }, d); });
+      posts.forEach(function (p) { byId[p.id] = Object.assign({ kind: 'post' }, p); });
+
+      var edgesG = document.getElementById('g-edges');
+      var domainsG = document.getElementById('g-domains');
+      var postsG = document.getElementById('g-posts');
+
+      var selectedId = 'kmeans';
+      var hoveredId = null;
+
+      function isLinked(aId, bId) {
+        if (aId === bId) return true;
+        var a = byId[aId], b = byId[bId];
+        if (!a || !b) return false;
+        if (a.kind === 'post' && b.kind === 'domain') return a.domains.indexOf(bId) !== -1;
+        if (b.kind === 'post' && a.kind === 'domain') return b.domains.indexOf(aId) !== -1;
+        return false;
+      }
+
+      function updatePanel() {
+        var item = byId[selectedId] || byId.kmeans;
+        var isPost = item.kind === 'post';
+        document.getElementById('gpTitle').textContent = item.title;
+
+        var nbrs = isPost
+          ? item.domains.map(function (did) { return byId[did]; })
+          : posts.filter(function (p) { return p.domains.indexOf(item.id) !== -1; }).map(function (p) { return byId[p.id]; });
+
+        var nbrHost = document.getElementById('gpNeighbors');
+        nbrHost.innerHTML = nbrs.map(function (nb) {
+          var lbl = nb.kind === 'post' ? nb.label : nb.title;
+          return '<button type="button" class="graph-chip" data-jump="' + nb.id + '">' + lbl + '</button>';
+        }).join('');
+        nbrHost.querySelectorAll('[data-jump]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedId = btn.dataset.jump;
+            updatePanel();
+            draw();
+          });
+        });
+
+        var actHost = document.getElementById('gpAction');
+        if (isPost) {
+          actHost.innerHTML = '<a class="graph-cta" href="' + item.url + '">Open visual note &rarr;</a>';
+        } else {
+          actHost.innerHTML = '<span class="graph-status-pill">' + nbrs.length + ' published note' + (nbrs.length === 1 ? '' : 's') + '</span>';
+        }
+      }
+
+      function draw() {
+        var focus = hoveredId;
+
+        // Clean straight/subtle edges from each published note to the edge of each connected domain circle
+        var eHtml = '';
+        posts.forEach(function (p) {
+          p.domains.forEach(function (did) {
+            var d = byId[did];
+            var hi = !focus || focus === p.id || focus === d.id;
+            var activeEdge = focus && (focus === p.id || focus === d.id);
+            var dx = d.x - p.x, dy = d.y - p.y;
+            var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            // End cleanly at the circumference of the translucent domain circle
+            var tx = d.x - (dx / dist) * d.r;
+            var ty = d.y - (dy / dist) * d.r;
+            eHtml += '<line class="graph-edge" x1="' + p.x + '" y1="' + p.y + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="' + (activeEdge ? p.color : 'var(--border-strong)') + '" stroke-width="' + (activeEdge ? '2.2' : '1.5') + '" opacity="' + (hi ? '0.85' : '0.2') + '"/>';
+          });
+        });
+        edgesG.innerHTML = eHtml;
+
+        // Broad Domain Hubs: large translucent circular regions with clear centered titles
+        domainsG.innerHTML = domains.map(function (d) {
+          var hi = !focus || isLinked(focus, d.id);
+          var isSel = selectedId === d.id;
+          var lines = d.label;
+          var textHtml = lines.length === 2
+            ? '<text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="600" fill="' + d.color + '">' + lines[0] + '</text>' +
+              '<text x="0" y="12" text-anchor="middle" font-size="11.5" font-weight="600" fill="' + d.color + '">' + lines[1] + '</text>'
+            : '<text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="' + d.color + '">' + lines[0] + '</text>';
+
+          return '<g class="graph-hub" data-id="' + d.id + '" transform="translate(' + d.x + ',' + d.y + ')" opacity="' + (hi ? '1' : '0.48') + '">' +
+            '<circle cx="0" cy="0" r="' + d.r + '" fill="' + d.color + '" fill-opacity="' + (isSel ? '0.13' : '0.07') + '" stroke="' + d.color + '" stroke-opacity="' + (isSel ? '0.78' : '0.42') + '" stroke-width="' + (isSel ? '2.2' : '1.6') + '"/>' +
+            textHtml +
+            '</g>';
+        }).join('');
+
+        // Published Notes: solid high-contrast nodes with crisp pill labels
+        postsG.innerHTML = posts.map(function (p) {
+          var hi = !focus || isLinked(focus, p.id);
+          var isSel = selectedId === p.id;
+          var ring = isSel ? '<circle cx="0" cy="0" r="16" fill="none" stroke="var(--text)" stroke-width="1.8"/>' : '';
+          var halo = '<circle cx="0" cy="0" r="19" fill="' + p.color + '" opacity="' + (isSel ? '0.18' : '0.1') + '"/>';
+          var labelW = p.label.length * 7.2 + 18;
+          return '<g class="graph-post-node" data-id="' + p.id + '" transform="translate(' + p.x + ',' + p.y + ')" opacity="' + (hi ? '1' : '0.48') + '">' +
+            halo + ring +
+            '<circle cx="0" cy="0" r="10.5" fill="' + p.color + '" stroke="var(--bg)" stroke-width="2.2"/>' +
+            '<rect x="' + (-labelW / 2) + '" y="18" width="' + labelW + '" height="22" rx="11" fill="var(--surface)" stroke="' + (isSel ? p.color : 'var(--border-strong)') + '" stroke-width="' + (isSel ? '1.4' : '1') + '"/>' +
+            '<text x="0" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">' + p.label + '</text>' +
+            '</g>';
+        }).join('');
+      }
+
+      // Upcoming topics bulleted list (off the graph)
+      document.getElementById('upcomingList').innerHTML = data.upcoming.map(function (u) {
+        return '<li><strong>' + u.title + '</strong> <span class="upcoming-dom">(' + u.domain + ')</span></li>';
+      }).join('');
+
+      var svg = document.getElementById('graphSvg');
+      svg.addEventListener('click', function (evt) {
+        var g = evt.target.closest('[data-id]');
+        if (!g) return;
+        selectedId = g.dataset.id;
+        updatePanel();
+        draw();
+      });
+      svg.addEventListener('pointermove', function (evt) {
+        var g = evt.target.closest('[data-id]');
+        var next = g ? g.dataset.id : null;
+        if (next !== hoveredId) {
+          hoveredId = next;
+          draw();
+        }
+      });
+      svg.addEventListener('pointerleave', function () {
+        if (hoveredId) { hoveredId = null; draw(); }
+      });
+
+      updatePanel();
+      draw();
+    })();
+  </script>
+</body>
+</html>

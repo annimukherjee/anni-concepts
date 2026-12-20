@@ -2,8 +2,8 @@
   var root = document.documentElement;
   var saved = null;
   try { saved = localStorage.getItem('anni-concepts-theme'); } catch (e) {}
-  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var current = saved || (prefersDark ? 'dark' : 'light');
+  // Always default new visitors to light mode; respect explicit user toggles.
+  var current = saved || 'light';
 
   function apply(theme) {
     root.setAttribute('data-theme', theme);
